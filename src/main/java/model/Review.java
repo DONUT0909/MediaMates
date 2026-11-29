@@ -21,15 +21,13 @@ public class Review {
     private String reviewId;
 
     // Stores the ID of the book, movie, or song being reviewed.
-    // We use the ID instead of the title because different items
-    // could have the same name.
     private String mediaId;
 
     // Stores the username of the person who wrote the review.
     private String username;
 
     // Stores the star rating the user gave the item.
-    // Ratings will be from 1 to 5.
+    // Ratings must be between 1 and 5.
     private int rating;
 
     // Stores the written comment that the user leaves.
@@ -42,31 +40,65 @@ public class Review {
     /*
      * Constructor
      *
-     * This runs whenever a new Review object is created.
-     * It receives the information about the review and stores it.
+     * Creates a new Review object and stores the information.
+     * The review ID and date are automatically generated.
      *
-     * The review ID and date are automatically created
-     * instead of having the user enter them.
+     * Before creating the review, we validate the information
+     * to make sure it is usable.
      */
     public Review(String mediaId, String username, int rating, String comment) {
+
+        // Makes sure the media ID is not empty.
+        if (mediaId == null || mediaId.isBlank()) {
+            throw new IllegalArgumentException("Media ID cannot be empty.");
+        }
+
+        // Makes sure the username is not empty.
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+
+        // Makes sure the rating is between 1 and 5.
+        validateRating(rating);
+
+        // Makes sure the comment is not empty.
+        if (comment == null || comment.isBlank()) {
+            throw new IllegalArgumentException("Comment cannot be empty.");
+        }
 
         // Creates a unique ID for this review.
         this.reviewId = UUID.randomUUID().toString();
 
         // Connects the review to the correct media item.
-        this.mediaId = mediaId;
+        this.mediaId = mediaId.trim();
 
         // Saves the username of the person writing the review.
-        this.username = username;
+        this.username = username.trim();
 
         // Saves the star rating.
         this.rating = rating;
 
         // Saves the written comment.
-        this.comment = comment;
+        this.comment = comment.trim();
 
         // Records the current date and time.
         this.date = LocalDateTime.now();
+    }
+
+
+    /*
+     * validateRating()
+     *
+     * Checks that a rating follows our 1-to-5 star system.
+     * This method is also used when someone edits a review.
+     */
+    private void validateRating(int rating) {
+
+        if (rating < 1 || rating > 5) {
+            throw new IllegalArgumentException(
+                "Rating must be between 1 and 5."
+            );
+        }
     }
 
 
@@ -76,7 +108,6 @@ public class Review {
      * These methods let other classes access the information
      * stored in this Review object.
      */
-
 
     // Returns the unique ID of the review.
     public String getReviewId() {
@@ -112,18 +143,26 @@ public class Review {
     /*
      * Setter Methods
      *
-     * These let us update certain parts of a review.
-     * For example, a user might want to change their rating
-     * or fix something in their written comment.
+     * These let us update certain parts of an existing review.
      */
 
-    // Changes the rating of an existing review.
+    // Changes the rating after checking that it is valid.
     public void setRating(int rating) {
+
+        validateRating(rating);
+
         this.rating = rating;
     }
 
-    // Changes the written comment of an existing review.
+    // Changes the written comment after checking that it is valid.
     public void setComment(String comment) {
-        this.comment = comment;
+
+        if (comment == null || comment.isBlank()) {
+            throw new IllegalArgumentException(
+                "Comment cannot be empty."
+            );
+        }
+
+        this.comment = comment.trim();
     }
 }
