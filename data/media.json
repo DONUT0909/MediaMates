@@ -1,0 +1,20 @@
+[
+  {"id":"BOOK-001","type":"BOOK","title":"The Lantern Beyond Mars","creator":"Mira Calder","genre":"Science Fiction","releaseYear":2022,"pageCount":312,"isbn":""},
+  {"id":"BOOK-002","type":"BOOK","title":"Signal at Dawn","creator":"Owen Vale","genre":"Science Fiction","releaseYear":2024,"pageCount":268,"isbn":""},
+  {"id":"BOOK-003","type":"BOOK","title":"The Clockmaker's Missing Key","creator":"Lena Brooks","genre":"Mystery","releaseYear":2021,"pageCount":244,"isbn":""},
+  {"id":"BOOK-004","type":"BOOK","title":"Footprints in the Reading Room","creator":"Theo Mercer","genre":"Mystery","releaseYear":2023,"pageCount":286,"isbn":""},
+  {"id":"BOOK-005","type":"BOOK","title":"Across the Copper Sea","creator":"Nadia Finch","genre":"Adventure","releaseYear":2020,"pageCount":334,"isbn":""},
+  {"id":"BOOK-006","type":"BOOK","title":"The Map of Seven Bridges","creator":"Elias Hart","genre":"Adventure","releaseYear":2025,"pageCount":298,"isbn":""},
+  {"id":"MOVIE-001","type":"MOVIE","title":"Signal at Dawn","creator":"Priya Stone","genre":"Science Fiction","releaseYear":2025,"durationMinutes":108,"contentRating":"Not Rated"},
+  {"id":"MOVIE-002","type":"MOVIE","title":"Orbit of the Quiet Sun","creator":"Jonah Wells","genre":"Science Fiction","releaseYear":2022,"durationMinutes":116,"contentRating":"Not Rated"},
+  {"id":"MOVIE-003","type":"MOVIE","title":"The Last Seat on Platform Nine","creator":"Clara Reed","genre":"Mystery","releaseYear":2023,"durationMinutes":102,"contentRating":"Not Rated"},
+  {"id":"MOVIE-004","type":"MOVIE","title":"A Letter Without a Sender","creator":"Miles Rowan","genre":"Mystery","releaseYear":2021,"durationMinutes":95,"contentRating":"Not Rated"},
+  {"id":"MOVIE-005","type":"MOVIE","title":"Beyond Cedar Ridge","creator":"Sofia Lane","genre":"Adventure","releaseYear":2024,"durationMinutes":121,"contentRating":"Not Rated"},
+  {"id":"MOVIE-006","type":"MOVIE","title":"The River That Turned East","creator":"Daniel Moss","genre":"Adventure","releaseYear":2020,"durationMinutes":110,"contentRating":"Not Rated"},
+  {"id":"SONG-001","type":"SONG","title":"Midnight on Willow Street","creator":"The Paper Satellites","genre":"Pop","releaseYear":2024,"durationSeconds":214,"album":"Windows After Dark"},
+  {"id":"SONG-002","type":"SONG","title":"Small Town Skyline","creator":"Avery Bloom","genre":"Pop","releaseYear":2023,"durationSeconds":198,"album":"Postcards from Home"},
+  {"id":"SONG-003","type":"SONG","title":"Static in the Stairwell","creator":"Copper Echo","genre":"Rock","releaseYear":2022,"durationSeconds":246,"album":"Open Circuits"},
+  {"id":"SONG-004","type":"SONG","title":"Run Toward the Rain","creator":"The Northbound Lines","genre":"Rock","releaseYear":2025,"durationSeconds":231,"album":"Weather Ahead"},
+  {"id":"SONG-005","type":"SONG","title":"Blue Hour at Harbor Cafe","creator":"Elena Reed Quartet","genre":"Jazz","releaseYear":2021,"durationSeconds":327,"album":"Tables by the Window"},
+  {"id":"SONG-006","type":"SONG","title":"Sunday on the Rooftop","creator":"Marcus Vale Trio","genre":"Jazz","releaseYear":2024,"durationSeconds":302,"album":"City in Soft Focus"}
+]
