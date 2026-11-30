@@ -18,12 +18,20 @@ import model.Review;
 
 public class ReviewManager {
 
-    // This is where we keep all the reviews.
+        // This is where we keep all the reviews.
     private List<Review> reviews;
 
-    // Starts with an empty list of reviews.
+    // Handles saving and loading reviews from the JSON file.
+    private ReviewStorage storage;
+
+    // Loads saved reviews when MediaMates starts.
     public ReviewManager() {
-        reviews = new ArrayList<>();
+
+        // Sets up the storage class.
+        storage = new ReviewStorage();
+
+        // Loads any reviews already saved in reviews.json.
+        reviews = storage.loadReviews();
     }
 
     /*
@@ -44,6 +52,7 @@ public class ReviewManager {
 
         // Adds the review.
         reviews.add(review);
+        storage.saveReviews(reviews);
     }
 
     /*
@@ -135,7 +144,10 @@ public class ReviewManager {
                 review.setRating(rating);
                 review.setComment(comment);
 
-                return true;
+    // Saves the updated review.
+    storage.saveReviews(reviews);
+
+    return true;
             }
         }
 
@@ -154,10 +166,17 @@ public class ReviewManager {
             throw new IllegalArgumentException("Review ID cannot be empty.");
         }
 
-        // Finds the review with that ID and removes it.
-        return reviews.removeIf(
+        // Removes the review with the matching ID.
+        boolean deleted = reviews.removeIf(
             review -> review.getReviewId().equals(reviewId.trim())
         );
+
+        // Saves the list if a review was deleted.
+        if (deleted) {
+            storage.saveReviews(reviews);
+        }
+
+        return deleted;
     }
 
     /*
@@ -171,10 +190,13 @@ public class ReviewManager {
             throw new IllegalArgumentException("Media ID cannot be empty.");
         }
 
-        // Removes all reviews that belong to that item.
-        reviews.removeIf(
-            review -> review.getMediaId().equals(mediaId.trim())
-        );
+        // Removes all reviews connected to this media item.
+    reviews.removeIf(
+        review -> review.getMediaId().equals(mediaId.trim())
+    );
+
+    // Saves the updated list.
+    storage.saveReviews(reviews);
     }
 
     /*

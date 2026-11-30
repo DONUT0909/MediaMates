@@ -29,6 +29,14 @@ public static void main(String[] args) {
     // Creates the review manager.
     ReviewManager reviewManager = new ReviewManager();
 
+    // Clears old test reviews before running the tests again.
+reviewManager.deleteReviewsForMedia("BOOK001");
+
+    // Tests loading reviews from reviews.json.
+System.out.println("\nTesting Loading Reviews:");
+System.out.println("Number of Saved Reviews: "
+    + reviewManager.getAllReviews().size());
+
     // Creates three reviews for the same book.
     Review review1 = new Review(
         "BOOK001",
@@ -102,7 +110,7 @@ public static void main(String[] args) {
 
     
     // Tests deleting all reviews for a book.
-    reviewManager.deleteReviewsForMedia("BOOK001");
+    //reviewManager.deleteReviewsForMedia("BOOK001");
 
     System.out.println("\nAfter Deleting All Reviews for BOOK001:");
     System.out.println("Number of Reviews: "
@@ -110,6 +118,14 @@ public static void main(String[] args) {
 
     System.out.println("Average Rating: "
         + reviewManager.getAverageRating("BOOK001"));
+
+    // Tests deleting reviews when a media item is deleted.
+System.out.println("\nTesting Deleting Reviews for Media:");
+
+reviewManager.deleteReviewsForMedia("BOOK001");
+
+System.out.println("Remaining Reviews: "
+    + reviewManager.getReviewsForMedia("BOOK001").size());
 
     
     // Tests what happens when someone enters an invalid rating.

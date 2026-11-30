@@ -14,6 +14,8 @@ package model;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Review {
 
@@ -83,6 +85,55 @@ public class Review {
 
         // Records the current date and time.
         this.date = LocalDateTime.now();
+    }
+
+
+    /*
+     * This constructor is used when loading a review from JSON.
+     * It keeps the original review ID and date instead of
+     * generating new ones.
+     */
+      @JsonCreator
+    public Review(
+            @JsonProperty("reviewId") String reviewId,
+            @JsonProperty("mediaId") String mediaId,
+            @JsonProperty("username") String username,
+            @JsonProperty("rating") int rating,
+            @JsonProperty("comment") String comment,
+            @JsonProperty("date") LocalDateTime date) {
+
+        // Makes sure the review ID isn't empty.
+        if (reviewId == null || reviewId.isBlank()) {
+            throw new IllegalArgumentException("Review ID cannot be empty.");
+        }
+
+        // Makes sure the media ID isn't empty.
+        if (mediaId == null || mediaId.isBlank()) {
+            throw new IllegalArgumentException("Media ID cannot be empty.");
+        }
+
+        // Makes sure the username isn't empty.
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+
+        // Checks that the rating is between 1 and 5.
+        validateRating(rating);
+
+        // Makes sure the comment isn't empty.
+        if (comment == null || comment.isBlank()) {
+            throw new IllegalArgumentException("Comment cannot be empty.");
+        }
+
+        // Restores the information from the saved review.
+        this.reviewId = reviewId.trim();
+        this.mediaId = mediaId.trim();
+        this.username = username.trim();
+        this.rating = rating;
+        this.comment = comment.trim();
+
+        // Uses the saved date, or the current date if one is missing.
+        this.date = (date == null) ? LocalDateTime.now() : date;
     }
 
 
