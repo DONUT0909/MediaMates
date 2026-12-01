@@ -7,32 +7,49 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class MediaStorage {
+    private static final MediaStorage instance = new MediaStorage();
+
 
     private final ObjectMapper mapper;
     private final File songsFile;
+    private JsonNode songs;
 
     public MediaStorage() {
         mapper = new ObjectMapper();
         songsFile = new File("data/songs.json");
     }
 
-    public JsonNode loadSongs() {
+        public static MediaStorage getInstance() {
+    return instance;
+}
 
-        try {
+   public JsonNode loadSongs() {
 
-            JsonNode songs = mapper.readTree(songsFile);
+    if (songs == null) {
+        songs = loadMedia(songsFile);
+    }
 
-            if (songs == null || !songs.isArray()) {
-                throw new IllegalStateException(
-                        "Songs JSON must contain an array.");
-            }
+    return songs;
+}
 
-            return songs;
+        private JsonNode loadMedia(File file) {
 
-        } catch (IOException e) {
+    try {
 
-            throw new RuntimeException(
-                    "Failed to load songs from JSON.", e);
+        JsonNode media = mapper.readTree(file);
+
+        if (media == null || !media.isArray()) {
+            throw new IllegalStateException(
+                    file.getName() + " must contain an array.");
         }
+
+        return media;
+
+    } catch (IOException e) {
+
+        throw new RuntimeException(
+                "Failed to load " + file.getName(), e);
+    }
+
     }
 }
