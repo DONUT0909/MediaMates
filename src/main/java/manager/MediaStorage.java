@@ -10,13 +10,22 @@ public class MediaStorage {
     private static final MediaStorage instance = new MediaStorage();
 
 
-    private final ObjectMapper mapper;
-    private final File songsFile;
-    private JsonNode songs;
+   private final ObjectMapper mapper;
 
-    public MediaStorage() {
+// JSON file locations
+private final File songsFile;
+private final File moviesFile;
+private final File booksFile;
+
+// Cached media catalogs
+private JsonNode songs;
+private JsonNode movies;
+private JsonNode books;
+    private MediaStorage() {
         mapper = new ObjectMapper();
         songsFile = new File("data/songs.json");
+        moviesFile = new File("data/movies.json");
+        booksFile = new File("data/books.json");
     }
 
         public static MediaStorage getInstance() {
