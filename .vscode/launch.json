@@ -4,6 +4,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "ReviewControllerTest",
+            "request": "launch",
+            "mainClass": "com.mediamates.ReviewControllerTest",
+            "projectName": "MediaMates"
+        },
+        {
+            "type": "java",
             "name": "MediaMates - JavaFX",
             "request": "launch",
             "mainClass": "com.mediamates.Main",
