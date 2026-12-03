@@ -202,129 +202,187 @@ public class MediaStorage {
         return mediaId;
     }
 
+    // Creates and adds a new song with an automatically generated media ID
+    public static Song createSong(
+            String title,
+            List<String> artists,
+            List<String> genres) {
+
+        String mediaId = generateMediaId(MediaType.SONG);
+
+        Song song = new Song(mediaId, title, artists, genres);
+
+        addMedia(song);
+
+        return song;
+    }
+
+    // Creates and adds a new book with an automatically generated media ID
+    public static Book createBook(
+            String title,
+            List<String> authors,
+            List<String> genres,
+            Integer releaseYear,
+            Integer pageCount,
+            String isbn) {
+
+        String mediaId = generateMediaId(MediaType.BOOK);
+
+        Book book = new Book(
+                mediaId,
+                title,
+                authors,
+                genres,
+                releaseYear,
+                pageCount,
+                isbn,
+                null);
+
+        addMedia(book);
+
+        return book;
+    }
+
+    // Creates and adds a new movie with an automatically generated media ID
+    public static Movie createMovie(
+            String title,
+            List<String> directors,
+            List<String> genres,
+            Integer releaseYear,
+            Integer durationMinutes,
+            String contentRating) {
+
+        String mediaId = generateMediaId(MediaType.MOVIE);
+
+        Movie movie = new Movie(
+                mediaId,
+                title,
+                directors,
+                genres,
+                releaseYear,
+                durationMinutes,
+                contentRating);
+
+        addMedia(movie);
+
+        return movie;
+    }
+
+    // Adds new media to the master catalog and its HashMap index
     public static void addMedia(Media media) {
 
-    if (media == null) {
-        throw new IllegalArgumentException(
-            "Media cannot be null."
-        );
-    }
+        if (media == null) {
+            throw new IllegalArgumentException(
+                    "Media cannot be null.");
+        }
 
-    String mediaId = media.getMediaId();
-    MediaType mediaType = media.getType();
+        String mediaId = media.getMediaId();
+        MediaType mediaType = media.getType();
 
-    if (mediaType == null) {
-        throw new IllegalArgumentException(
-            "Media type cannot be null."
-        );
-    }
+        if (mediaType == null) {
+            throw new IllegalArgumentException(
+                    "Media type cannot be null.");
+        }
 
-    if (mediaId == null || mediaId.isBlank()) {
-        throw new IllegalArgumentException(
-            "Media ID cannot be empty."
-        );
-    }
+        if (mediaId == null || mediaId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Media ID cannot be empty.");
+        }
 
-    if (!mediaId.startsWith(mediaType.name() + "_")) {
-        throw new IllegalArgumentException(
-            "Media ID does not match its media type."
-        );
-    }
+        if (!mediaId.startsWith(mediaType.name() + "_")) {
+            throw new IllegalArgumentException(
+                    "Media ID does not match its media type.");
+        }
 
-    if (getMediaById(mediaId) != null) {
-        throw new IllegalArgumentException(
-            "Duplicate media ID: " + mediaId
-        );
-    }
+        if (getMediaById(mediaId) != null) {
+            throw new IllegalArgumentException(
+                    "Duplicate media ID: " + mediaId);
+        }
 
-    switch (mediaType) {
+        switch (mediaType) {
 
-        case SONG:
-            Song song = (Song) media;
-            instance.songs.add(song);
-            instance.songIndex.put(mediaId, song);
-            break;
+            case SONG:
+                Song song = (Song) media;
+                instance.songs.add(song);
+                instance.songIndex.put(mediaId, song);
+                break;
 
-        case BOOK:
-            Book book = (Book) media;
-            instance.books.add(book);
-            instance.bookIndex.put(mediaId, book);
-            break;
+            case BOOK:
+                Book book = (Book) media;
+                instance.books.add(book);
+                instance.bookIndex.put(mediaId, book);
+                break;
 
-        case MOVIE:
-            Movie movie = (Movie) media;
-            instance.movies.add(movie);
-            instance.movieIndex.put(mediaId, movie);
-            break;
-    }
-}
-
-public static void updateMedia(Media media) {
-
-    if (media == null) {
-        throw new IllegalArgumentException(
-            "Media cannot be null."
-        );
-    }
-
-    String mediaId = media.getMediaId();
-
-    Media existingMedia = getMediaById(mediaId);
-
-    if (existingMedia == null) {
-        throw new IllegalArgumentException(
-            "Media ID does not exist: " + mediaId
-        );
-    }
-
-    if (existingMedia.getType() != media.getType()) {
-        throw new IllegalArgumentException(
-            "Media type cannot be changed."
-        );
-    }
-
-    switch (media.getType()) {
-
-        case SONG:
-            Song song = (Song) media;
-
-            replaceMedia(instance.songs, song);
-            instance.songIndex.put(mediaId, song);
-            break;
-
-        case BOOK:
-            Book book = (Book) media;
-
-            replaceMedia(instance.books, book);
-            instance.bookIndex.put(mediaId, book);
-            break;
-
-        case MOVIE:
-            Movie movie = (Movie) media;
-
-            replaceMedia(instance.movies, movie);
-            instance.movieIndex.put(mediaId, movie);
-            break;
-    }
-}
-
-private static <T extends Media> void replaceMedia(
-        List<T> catalog, T updatedMedia) {
-
-    for (int i = 0; i < catalog.size(); i++) {
-
-        if (catalog.get(i).getMediaId()
-                .equals(updatedMedia.getMediaId())) {
-
-            catalog.set(i, updatedMedia);
-            return;
+            case MOVIE:
+                Movie movie = (Movie) media;
+                instance.movies.add(movie);
+                instance.movieIndex.put(mediaId, movie);
+                break;
         }
     }
 
-    throw new IllegalStateException(
-        "Media not found in master catalog."
-    );
-}
+    public static void updateMedia(Media media) {
+
+        if (media == null) {
+            throw new IllegalArgumentException(
+                    "Media cannot be null.");
+        }
+
+        String mediaId = media.getMediaId();
+
+        Media existingMedia = getMediaById(mediaId);
+
+        if (existingMedia == null) {
+            throw new IllegalArgumentException(
+                    "Media ID does not exist: " + mediaId);
+        }
+
+        if (existingMedia.getType() != media.getType()) {
+            throw new IllegalArgumentException(
+                    "Media type cannot be changed.");
+        }
+
+        switch (media.getType()) {
+
+            case SONG:
+                Song song = (Song) media;
+
+                replaceMedia(instance.songs, song);
+                instance.songIndex.put(mediaId, song);
+                break;
+
+            case BOOK:
+                Book book = (Book) media;
+
+                replaceMedia(instance.books, book);
+                instance.bookIndex.put(mediaId, book);
+                break;
+
+            case MOVIE:
+                Movie movie = (Movie) media;
+
+                replaceMedia(instance.movies, movie);
+                instance.movieIndex.put(mediaId, movie);
+                break;
+        }
+    }
+
+    private static <T extends Media> void replaceMedia(
+            List<T> catalog, T updatedMedia) {
+
+        for (int i = 0; i < catalog.size(); i++) {
+
+            if (catalog.get(i).getMediaId()
+                    .equals(updatedMedia.getMediaId())) {
+
+                catalog.set(i, updatedMedia);
+                return;
+            }
+        }
+
+        throw new IllegalStateException(
+                "Media not found in master catalog.");
+    }
 
     // Generic JSON catalog loader
     private <T> List<T> loadCatalog(

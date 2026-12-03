@@ -760,6 +760,286 @@ public class MediaStorageTest {
                 System.out.println();
                 System.out.println("Movie:");
                 testJsonRoundTrip(minimalMovie, Movie.class);
+
+                // Tests simplified song creation through MediaStorage
+                System.out.println();
+                System.out.println("Simplified Song Creation Test");
+                System.out.println("------------------------------");
+
+                int songCountBeforeCreation = MediaStorage.loadSongs().size();
+
+                Song createdSong = MediaStorage.createSong(
+                                "Creation Test Song",
+                                List.of("Test Artist"),
+                                List.of("Rock", "Alternative"));
+
+                System.out.println("Generated ID: " + createdSong.getMediaId());
+
+                System.out.println("Valid ID prefix: " +
+                                createdSong.getMediaId().startsWith("SONG_"));
+
+                System.out.println("Correct title: " +
+                                createdSong.getTitle().equals("Creation Test Song"));
+
+                System.out.println("Correct artists: " +
+                                createdSong.getArtists().equals(List.of("Test Artist")));
+
+                System.out.println("Correct genres: " +
+                                createdSong.getGenres().equals(
+                                                List.of("Rock", "Alternative")));
+
+                System.out.println("Correct media type: " +
+                                (createdSong.getType() == MediaType.SONG));
+
+                System.out.println("Catalog count increased: " +
+                                (MediaStorage.loadSongs().size() == songCountBeforeCreation + 1));
+
+                System.out.println("HashMap lookup successful: " +
+                                (MediaStorage.getSongById(
+                                                createdSong.getMediaId()) == createdSong));
+
+                System.out.println("Universal lookup successful: " +
+                                (MediaStorage.getMediaById(
+                                                createdSong.getMediaId()) == createdSong));
+
+                // Tests rejection of invalid song creation
+                int songCountBeforeInvalidCreation = MediaStorage.loadSongs().size();
+
+                testInvalidInput("Invalid song creation rejected", () -> MediaStorage.createSong(
+                                "",
+                                List.of("Test Artist"),
+                                List.of("Rock")));
+
+                System.out.println("Catalog unchanged after invalid creation: " +
+                                (MediaStorage.loadSongs().size() == songCountBeforeInvalidCreation));
+
+                // Tests simplified book creation through MediaStorage
+                System.out.println();
+                System.out.println("Simplified Book Creation Test");
+                System.out.println("------------------------------");
+
+                int bookCountBeforeCreation = MediaStorage.loadBooks().size();
+
+                Book createdBook = MediaStorage.createBook(
+                                "Creation Test Book",
+                                List.of("Test Author"),
+                                List.of("Fantasy", "Adventure"),
+                                2026,
+                                350,
+                                "9780307474278");
+
+                System.out.println("Generated ID: " + createdBook.getMediaId());
+
+                System.out.println("Valid ID prefix: " +
+                                createdBook.getMediaId().startsWith("BOOK_"));
+
+                System.out.println("Correct title: " +
+                                createdBook.getTitle().equals("Creation Test Book"));
+
+                System.out.println("Correct authors: " +
+                                createdBook.getAuthors().equals(List.of("Test Author")));
+
+                System.out.println("Correct genres: " +
+                                createdBook.getGenres().equals(
+                                                List.of("Fantasy", "Adventure")));
+
+                System.out.println("Correct release year: " +
+                                (createdBook.getReleaseYear() == 2026));
+
+                System.out.println("Correct page count: " +
+                                (createdBook.getPageCount() == 350));
+
+                System.out.println("Correct ISBN: " +
+                                createdBook.getIsbn().equals("9780307474278"));
+
+                System.out.println("Average rating absent: " +
+                                (createdBook.getAverageRating() == null));
+
+                System.out.println("Correct media type: " +
+                                (createdBook.getType() == MediaType.BOOK));
+
+                System.out.println("Catalog count increased: " +
+                                (MediaStorage.loadBooks().size() == bookCountBeforeCreation + 1));
+
+                System.out.println("HashMap lookup successful: " +
+                                (MediaStorage.getBookById(
+                                                createdBook.getMediaId()) == createdBook));
+
+                System.out.println("Universal lookup successful: " +
+                                (MediaStorage.getMediaById(
+                                                createdBook.getMediaId()) == createdBook));
+
+                // Tests book creation without optional attributes
+                Book createdMinimalBook = MediaStorage.createBook(
+                                "Minimal Creation Test Book",
+                                List.of("Test Author"),
+                                List.of("Fantasy"),
+                                null,
+                                null,
+                                null);
+
+                System.out.println("Optional release year absent: " +
+                                (createdMinimalBook.getReleaseYear() == null));
+
+                System.out.println("Optional page count absent: " +
+                                (createdMinimalBook.getPageCount() == null));
+
+                System.out.println("Optional ISBN absent: " +
+                                (createdMinimalBook.getIsbn() == null));
+
+                System.out.println("Distinct book IDs: " +
+                                !createdBook.getMediaId().equals(
+                                                createdMinimalBook.getMediaId()));
+
+                System.out.println("Minimal book indexed: " +
+                                (MediaStorage.getBookById(
+                                                createdMinimalBook.getMediaId()) == createdMinimalBook));
+
+                System.out.println("Both books added successfully: " +
+                                (MediaStorage.loadBooks().size() == bookCountBeforeCreation + 2));
+
+                // Tests rejection of invalid book creation
+                int bookCountBeforeInvalidCreation = MediaStorage.loadBooks().size();
+
+                testInvalidInput("Invalid book title rejected", () -> MediaStorage.createBook(
+                                "",
+                                List.of("Test Author"),
+                                List.of("Fantasy"),
+                                null,
+                                null,
+                                null));
+
+                testInvalidInput("Invalid book page count rejected", () -> MediaStorage.createBook(
+                                "Invalid Test Book",
+                                List.of("Test Author"),
+                                List.of("Fantasy"),
+                                2026,
+                                -100,
+                                null));
+
+                System.out.println("Catalog unchanged after invalid creation: " +
+                                (MediaStorage.loadBooks().size() == bookCountBeforeInvalidCreation));
+
+                System.out.println("Final book count: " +
+                                MediaStorage.loadBooks().size());
+
+                // Tests simplified movie creation through MediaStorage
+                System.out.println();
+                System.out.println("Simplified Movie Creation Test");
+                System.out.println("------------------------------");
+
+                int movieCountBeforeCreation = MediaStorage.loadMovies().size();
+
+                Movie createdMovie = MediaStorage.createMovie(
+                                "Creation Test Movie",
+                                List.of("Test Director"),
+                                List.of("Action", "Adventure"),
+                                2026,
+                                120,
+                                "PG-13");
+
+                System.out.println("Generated ID: " + createdMovie.getMediaId());
+
+                System.out.println("Valid ID prefix: " +
+                                createdMovie.getMediaId().startsWith("MOVIE_"));
+
+                System.out.println("Correct title: " +
+                                createdMovie.getTitle().equals("Creation Test Movie"));
+
+                System.out.println("Correct directors: " +
+                                createdMovie.getDirectors().equals(
+                                                List.of("Test Director")));
+
+                System.out.println("Correct genres: " +
+                                createdMovie.getGenres().equals(
+                                                List.of("Action", "Adventure")));
+
+                System.out.println("Correct release year: " +
+                                (createdMovie.getReleaseYear() == 2026));
+
+                System.out.println("Correct duration: " +
+                                (createdMovie.getDurationMinutes() == 120));
+
+                System.out.println("Correct content rating: " +
+                                createdMovie.getContentRating().equals("PG-13"));
+
+                System.out.println("Correct media type: " +
+                                (createdMovie.getType() == MediaType.MOVIE));
+
+                System.out.println("Catalog count increased: " +
+                                (MediaStorage.loadMovies().size() == movieCountBeforeCreation + 1));
+
+                System.out.println("HashMap lookup successful: " +
+                                (MediaStorage.getMovieById(
+                                                createdMovie.getMediaId()) == createdMovie));
+
+                System.out.println("Universal lookup successful: " +
+                                (MediaStorage.getMediaById(
+                                                createdMovie.getMediaId()) == createdMovie));
+
+                // Tests movie creation without optional content rating
+                Movie createdMinimalMovie = MediaStorage.createMovie(
+                                "Minimal Creation Test Movie",
+                                List.of("Test Director"),
+                                List.of("Action"),
+                                2026,
+                                90,
+                                null);
+
+                System.out.println("Optional content rating absent: " +
+                                (createdMinimalMovie.getContentRating() == null));
+
+                System.out.println("Distinct movie IDs: " +
+                                !createdMovie.getMediaId().equals(
+                                                createdMinimalMovie.getMediaId()));
+
+                System.out.println("Minimal movie indexed: " +
+                                (MediaStorage.getMovieById(
+                                                createdMinimalMovie.getMediaId()) == createdMinimalMovie));
+
+                System.out.println("Both movies added successfully: " +
+                                (MediaStorage.loadMovies().size() == movieCountBeforeCreation + 2));
+
+                // Tests rejection of invalid movie creation
+                int movieCountBeforeInvalidCreation = MediaStorage.loadMovies().size();
+
+                testInvalidInput("Invalid movie title rejected", () -> MediaStorage.createMovie(
+                                "",
+                                List.of("Test Director"),
+                                List.of("Action"),
+                                2026,
+                                120,
+                                null));
+
+                testInvalidInput("Missing release year rejected", () -> MediaStorage.createMovie(
+                                "Invalid Test Movie",
+                                List.of("Test Director"),
+                                List.of("Action"),
+                                null,
+                                120,
+                                null));
+
+                testInvalidInput("Missing duration rejected", () -> MediaStorage.createMovie(
+                                "Invalid Test Movie",
+                                List.of("Test Director"),
+                                List.of("Action"),
+                                2026,
+                                null,
+                                null));
+
+                testInvalidInput("Negative duration rejected", () -> MediaStorage.createMovie(
+                                "Invalid Test Movie",
+                                List.of("Test Director"),
+                                List.of("Action"),
+                                2026,
+                                -120,
+                                null));
+
+                System.out.println("Catalog unchanged after invalid creation: " +
+                                (MediaStorage.loadMovies().size() == movieCountBeforeInvalidCreation));
+
+                System.out.println("Final movie count: " +
+                                MediaStorage.loadMovies().size());
         }
 
         // Tests JSON serialization and deserialization of a media object
