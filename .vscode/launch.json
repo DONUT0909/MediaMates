@@ -4,6 +4,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "MediaPersistenceTest",
+            "request": "launch",
+            "mainClass": "manager.MediaPersistenceTest",
+            "projectName": "MediaMates"
+        },
+        {
+            "type": "java",
+            "name": "MediaStorageTest",
+            "request": "launch",
+            "mainClass": "manager.MediaStorageTest",
+            "projectName": "MediaMates"
+        },
+        {
+            "type": "java",
             "name": "ReviewControllerTest",
             "request": "launch",
             "mainClass": "com.mediamates.ReviewControllerTest",
