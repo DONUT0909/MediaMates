@@ -65,16 +65,16 @@ public final class Song implements Media {
             @JsonProperty("timeSignature") Integer timeSignature,
             @JsonProperty("sourceIndices") List<Integer> sourceIndices,
             @JsonProperty("sourceRecords") List<SourceRecord> sourceRecords) {
-        this.mediaId = mediaId;
+        this.mediaId = MediaValidation.requireMediaId(mediaId, MediaType.SONG);
         this.trackId = trackId;
-        this.title = title;
-        this.artists = List.copyOf(artists);
+        this.title = MediaValidation.requireText(title, "Title");
+        this.artists = MediaValidation.requireList(artists, "Artists");
         this.albumName = albumName;
-        this.genres = List.copyOf(genres);
+        this.genres = MediaValidation.requireList(genres, "Genres");
         this.popularity = popularity == null
                 ? List.of()
                 : List.copyOf(popularity);
-        this.durationMs = durationMs;
+        this.durationMs = MediaValidation.optionalPositive(durationMs, "Duration");
         this.explicit = explicit;
         this.danceability = danceability;
         this.energy = energy;
@@ -95,42 +95,41 @@ public final class Song implements Media {
                 ? List.of()
                 : List.copyOf(sourceRecords);
 
-                
     }
 
     // Creates a manually added song without requiring Spotify metadata
-public Song(
-        String mediaId,
-        String title,
-        List<String> artists,
-        List<String> genres) {
+    public Song(
+            String mediaId,
+            String title,
+            List<String> artists,
+            List<String> genres) {
 
-    this(
-        mediaId,
-        null,       // trackId
-        title,
-        artists,
-        null,       // albumName
-        genres,
-        List.of(),  // popularity
-        null,       // durationMs
-        null,       // explicit
-        null,       // danceability
-        null,       // energy
-        null,       // key
-        null,       // loudness
-        null,       // mode
-        null,       // speechiness
-        null,       // acousticness
-        null,       // instrumentalness
-        null,       // liveness
-        null,       // valence
-        null,       // tempo
-        null,       // timeSignature
-        List.of(),  // sourceIndices
-        List.of()   // sourceRecords
-    );
-}
+        this(
+                mediaId,
+                null, // trackId
+                title,
+                artists,
+                null, // albumName
+                genres,
+                List.of(), // popularity
+                null, // durationMs
+                null, // explicit
+                null, // danceability
+                null, // energy
+                null, // key
+                null, // loudness
+                null, // mode
+                null, // speechiness
+                null, // acousticness
+                null, // instrumentalness
+                null, // liveness
+                null, // valence
+                null, // tempo
+                null, // timeSignature
+                List.of(), // sourceIndices
+                List.of() // sourceRecords
+        );
+    }
 
     // Identification
 

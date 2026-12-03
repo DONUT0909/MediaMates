@@ -16,22 +16,22 @@ public final class Movie implements Media {
     private final Integer durationMinutes;
     private final String contentRating;
 
+    // Creates a movie and validates its required attributes
     @JsonCreator
     public Movie(
-        @JsonProperty("mediaId") String mediaId,
-        @JsonProperty("title") String title,
-        @JsonProperty("directors") List<String> directors,
-        @JsonProperty("genres") List<String> genres,
-        @JsonProperty("releaseYear") Integer releaseYear,
-        @JsonProperty("durationMinutes") Integer durationMinutes,
-        @JsonProperty("contentRating") String contentRating
-    ) {
-        this.mediaId = mediaId;
-        this.title = title;
-        this.directors = List.copyOf(directors);
-        this.genres = List.copyOf(genres);
-        this.releaseYear = releaseYear;
-        this.durationMinutes = durationMinutes;
+            @JsonProperty("mediaId") String mediaId,
+            @JsonProperty("title") String title,
+            @JsonProperty("directors") List<String> directors,
+            @JsonProperty("genres") List<String> genres,
+            @JsonProperty("releaseYear") Integer releaseYear,
+            @JsonProperty("durationMinutes") Integer durationMinutes,
+            @JsonProperty("contentRating") String contentRating) {
+        this.mediaId = MediaValidation.requireMediaId(mediaId, MediaType.MOVIE);
+        this.title = MediaValidation.requireText(title, "Title");
+        this.directors = MediaValidation.requireList(directors, "Directors");
+        this.genres = MediaValidation.requireList(genres, "Genres");
+        this.releaseYear = MediaValidation.requireYear(releaseYear);
+        this.durationMinutes = MediaValidation.requirePositive(durationMinutes, "Duration");
         this.contentRating = contentRating;
     }
 

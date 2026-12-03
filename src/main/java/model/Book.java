@@ -19,21 +19,20 @@ public final class Book implements Media {
 
     @JsonCreator
     public Book(
-        @JsonProperty("mediaId") String mediaId,
-        @JsonProperty("title") String title,
-        @JsonProperty("authors") List<String> authors,
-        @JsonProperty("genres") List<String> genres,
-        @JsonProperty("releaseYear") Integer releaseYear,
-        @JsonProperty("pageCount") Integer pageCount,
-        @JsonProperty("isbn") String isbn,
-        @JsonProperty("averageRating") Double averageRating
-    ) {
-        this.mediaId = mediaId;
-        this.title = title;
-        this.authors = List.copyOf(authors);
-        this.genres = List.copyOf(genres);
-        this.releaseYear = releaseYear;
-        this.pageCount = pageCount;
+            @JsonProperty("mediaId") String mediaId,
+            @JsonProperty("title") String title,
+            @JsonProperty("authors") List<String> authors,
+            @JsonProperty("genres") List<String> genres,
+            @JsonProperty("releaseYear") Integer releaseYear,
+            @JsonProperty("pageCount") Integer pageCount,
+            @JsonProperty("isbn") String isbn,
+            @JsonProperty("averageRating") Double averageRating) {
+        this.mediaId = MediaValidation.requireMediaId(mediaId, MediaType.BOOK);
+        this.title = MediaValidation.requireText(title, "Title");
+        this.authors = MediaValidation.requireList(authors, "Authors");
+        this.genres = MediaValidation.requireList(genres, "Genres");
+        this.releaseYear = MediaValidation.optionalYear(releaseYear);
+        this.pageCount = MediaValidation.optionalPositive(pageCount, "Page Count");
         this.isbn = isbn;
         this.averageRating = averageRating;
     }
