@@ -1,6 +1,7 @@
 package manager;
 
-import model.Media;
+import mediamates.model.Media;
+import mediamates.model.MediaType;
 import java.util.ArrayList;
 
 public class MediaManager {
@@ -14,12 +15,12 @@ public class MediaManager {
 
     // Add a media object, rejecting missing or duplicate IDs.
     public void addMedia(Media media) {
-        if (media == null || media.getMediaId() == null
-                || media.getMediaId().isBlank()) {
+        if (media == null || media.getId() == null
+                || media.getId().isBlank()) {
             throw new IllegalArgumentException("Media must have a valid ID.");
         }
-        if (findMediaById(media.getMediaId()) != null) {
-            throw new IllegalArgumentException("Duplicate media ID: " + media.getMediaId());
+        if (findMediaById(media.getId()) != null) {
+            throw new IllegalArgumentException("Duplicate media ID: " + media.getId());
         }
         mediaList.add(media);
     }
@@ -32,7 +33,7 @@ public class MediaManager {
     // Find the media object associated with a review's media ID.
     public Media findMediaById(String mediaId) {
         for (Media media : mediaList) {
-            if (media.getMediaId().equals(mediaId)) {
+            if (media.getId().equals(mediaId)) {
                 return media;
             }
         }
@@ -40,13 +41,13 @@ public class MediaManager {
     }
 
     // Return only media belonging to the requested category.
-    public ArrayList<Media> getMediaByType(String mediaType) {
+    public ArrayList<Media> getMediaByType(MediaType mediaType) {
         ArrayList<Media> matchingMedia = new ArrayList<>();
         for (Media media : mediaList) {
-            if (media.getMediaType().equalsIgnoreCase(mediaType)) {
+            if (media.getType() == mediaType) {
                 matchingMedia.add(media);
             }
         }
         return matchingMedia;
     }
-}
+} // End of MediaManager class

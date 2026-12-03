@@ -11,14 +11,15 @@ import manager.MediaManager;
 import manager.ReviewManager;
 
 // Model imports
-import model.Media;
+import mediamates.model.Media;
+import mediamates.model.MediaType;
 import model.Review;
 
 public class RecommendationEngine {
 
     // Favorite Genre - Determines the most frequently reviewed eligible genre
     public String favoriteGenre(MediaManager mediaManager, ReviewManager reviewManager,
-                               String currentUser, String mediaType) {
+                               String currentUser, MediaType mediaType) {
 
         List<Review> allReviews = reviewManager.getAllReviews(); // Retrieves the existing reviews
 
@@ -31,7 +32,7 @@ public class RecommendationEngine {
             Media media = mediaManager.findMediaById(
                 review.getMediaId()); // Finds the media object associated with the review
 
-            if (media != null && media.getMediaType().equalsIgnoreCase(mediaType)) {
+            if (media != null && media.getType() == mediaType) {
 
                 String genre = media.getGenre().trim().toLowerCase();
 
@@ -59,7 +60,7 @@ public class RecommendationEngine {
                 for (Review review : allReviews) {
 
                     if (review.getUsername().equals(currentUser)
-                            && review.getMediaId().equals(media.getMediaId())) {
+                            && review.getMediaId().equals(media.getId())) {
 
                         alreadyReviewed = true;
                         break;
@@ -81,7 +82,7 @@ public class RecommendationEngine {
 
                 Media media = mediaManager.findMediaById(review.getMediaId());
 
-                if (media != null && media.getMediaType().equalsIgnoreCase(mediaType)) { // Checks if the media is found and of the correct type
+                if (media != null && media.getType() == mediaType) { // Checks if the media is found and of the correct type
 
                     String genre = media.getGenre().trim().toLowerCase(); // Normalizes the genre before using it as a HashMap key
 
@@ -128,7 +129,7 @@ public class RecommendationEngine {
 
     // Recommend Media - Identifies highly rated media items in the selected genre that the user has not yet reviewed
     public ArrayList<Media> recommendMedia(MediaManager mediaManager, 
-        ReviewManager reviewManager, String currentUser, String mediaType) {
+        ReviewManager reviewManager, String currentUser, MediaType mediaType) {
 
         ArrayList<Media> recommendedMedia = new ArrayList<>(); // Creates an empty list to store recommended media items
 
@@ -152,7 +153,7 @@ public class RecommendationEngine {
                 for (Review review : allReviews) { // Iterates through the collection of reviews
 
                     if (review.getUsername().equals(currentUser)
-                            && review.getMediaId().equals(media.getMediaId())) { // Checks if the review belongs to the current user and is for the current media
+                            && review.getMediaId().equals(media.getId())) { // Checks if the review belongs to the current user and is for the current media
 
                         alreadyReviewed = true; // Marks the media as already reviewed
                         break; // No need to examine more reviews for this media
@@ -171,15 +172,15 @@ public class RecommendationEngine {
 
                         for (int i = 1; i < recommendedMedia.size(); i++) { // Searches for the lowest-rated recommendation
 
-                            if (reviewManager.getAverageRating(recommendedMedia.get(i).getMediaId())
-                                    < reviewManager.getAverageRating(recommendedMedia.get(lowestRatingIndex).getMediaId())) { // Compares the average ratings
+                            if (reviewManager.getAverageRating(recommendedMedia.get(i).getId())
+                                    < reviewManager.getAverageRating(recommendedMedia.get(lowestRatingIndex).getId())) { // Compares the average ratings
 
                                 lowestRatingIndex = i; // Updates the index of the lowest-rated media item
                             }
                         }
 
-                        if (reviewManager.getAverageRating(media.getMediaId())
-                                > reviewManager.getAverageRating(recommendedMedia.get(lowestRatingIndex).getMediaId())) { // Checks if the new media item is better
+                        if (reviewManager.getAverageRating(media.getId())
+                                > reviewManager.getAverageRating(recommendedMedia.get(lowestRatingIndex).getId())) { // Checks if the new media item is better
 
                             recommendedMedia.set(lowestRatingIndex, media); // Replaces the lowest-rated recommendation
                         }
