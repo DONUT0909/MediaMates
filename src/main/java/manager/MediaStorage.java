@@ -5,22 +5,30 @@ import java.io.IOException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import com.fasterxml.jackson.core.type.TypeReference;
+import model.Song;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MediaStorage {
     private static final MediaStorage instance = new MediaStorage();
 
+    private final ObjectMapper mapper;
 
-   private final ObjectMapper mapper;
+    // JSON file locations
+    private final File songsFile;
+    private final File moviesFile;
+    private final File booksFile;
 
-// JSON file locations
-private final File songsFile;
-private final File moviesFile;
-private final File booksFile;
+    // Cached media catalogs
+    // Cached media catalogs
+    private List<Song> songs;
+    private JsonNode movies;
+    private JsonNode books;
+    // Media ID indexes
+    private Map<String, Song> songIndex;
 
-// Cached media catalogs
-private JsonNode songs;
-private JsonNode movies;
-private JsonNode books;
     private MediaStorage() {
         mapper = new ObjectMapper();
         songsFile = new File("data/songs.json");
@@ -28,37 +36,87 @@ private JsonNode books;
         booksFile = new File("data/books.json");
     }
 
-        public static MediaStorage getInstance() {
-    return instance;
-}
-
-   public JsonNode loadSongs() {
-
-    if (songs == null) {
-        songs = loadMedia(songsFile);
+    public static MediaStorage getInstance() {
+        return instance;
     }
 
-    return songs;
+public static List<Song> loadSongs() {
+    if (instance.songs == null) {
+        instance.songs = instance.loadCatalog(
+                instance.songsFile,
+                new TypeReference<List<Song>>() {});
+
+        instance.songIndex = new HashMap<>();
+
+        for (Song song : instance.songs) {
+            instance.songIndex.put(song.getMediaId(), song);
+        }
+    }
+
+    return instance.songs;
 }
 
-        private JsonNode loadMedia(File file) {
+public static Song getSongById(String mediaId) {
+    loadSongs();
 
-    try {
+    return instance.songIndex.get(mediaId);
+}
 
-        JsonNode media = mapper.readTree(file);
-
-        if (media == null || !media.isArray()) {
-            throw new IllegalStateException(
-                    file.getName() + " must contain an array.");
+    public JsonNode loadBooks() {
+        if (books == null) {
+            books = loadMedia(booksFile);
         }
 
-        return media;
-
-    } catch (IOException e) {
-
-        throw new RuntimeException(
-                "Failed to load " + file.getName(), e);
+        return books;
     }
 
+    public JsonNode loadMovies() {
+        if (movies == null) {
+            movies = loadMedia(moviesFile);
+        }
+
+        return movies;
     }
+
+    private JsonNode loadMedia(File file) {
+
+        try {
+
+            JsonNode media = mapper.readTree(file);
+
+            if (media == null || !media.isArray()) {
+                throw new IllegalStateException(
+                        file.getName() + " must contain an array.");
+            }
+
+            return media;
+
+        } catch (IOException e) {
+
+            throw new RuntimeException(
+                    "Failed to load " + file.getName(), e);
+        }
+
+    }
+
+    private <T> List<T> loadCatalog(
+            File file,
+            TypeReference<List<T>> type) {
+
+        try {
+            List<T> catalog = mapper.readValue(file, type);
+
+            if (catalog == null) {
+                throw new IllegalStateException(
+                        file.getName() + " must contain an array.");
+            }
+
+            return List.copyOf(catalog);
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to load " + file.getName(), e);
+        }
+    }
+
 }

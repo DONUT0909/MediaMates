@@ -1,84 +1,106 @@
 
 package manager;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
+import model.Song;
 
 public class MediaStorageTest {
 
-    public static void main(String[] args) {
+        public static void main(String[] args) {
 
-MediaStorage storage = MediaStorage.getInstance();
-MediaStorage secondStorage = MediaStorage.getInstance();
-System.out.println(storage == secondStorage);
-        Runtime runtime = Runtime.getRuntime();
+                MediaStorage storage = MediaStorage.getInstance();
+                MediaStorage secondStorage = MediaStorage.getInstance();
+                System.out.println(storage == secondStorage);
+                Runtime runtime = Runtime.getRuntime();
 
-        System.gc();
+                System.gc();
 
-        long memoryBefore = runtime.totalMemory()
-                - runtime.freeMemory();
+                long memoryBefore = runtime.totalMemory()
+                                - runtime.freeMemory();
 
-        // Measure initial loading time
-        long startTime = System.nanoTime();
+                // Measure initial loading time
+                long startTime = System.nanoTime();
 
-        JsonNode songs = storage.loadSongs();
+                List<Song> songs = MediaStorage.loadSongs();
 
-        System.gc();
+                long endTime = System.nanoTime();
 
-        long memoryAfter = runtime.totalMemory()
-                - runtime.freeMemory();
+                double initialLoadTime = (endTime - startTime) / 1_000_000.0;
 
-        double memoryUsed = (memoryAfter - memoryBefore)
-                / (1024.0 * 1024.0);
+                System.gc();
 
-        long endTime = System.nanoTime();
+                long memoryAfter = runtime.totalMemory()
+                                - runtime.freeMemory();
 
-        double initialLoadTime = (endTime - startTime) / 1_000_000.0;
+                double memoryUsed = (memoryAfter - memoryBefore)
+                                / (1024.0 * 1024.0);
 
-        // Measure cached loading time
-        startTime = System.nanoTime();
+                // Measure cached loading time
+                startTime = System.nanoTime();
 
-        JsonNode cachedSongs = storage.loadSongs();
+                List<Song> cachedSongs = MediaStorage.loadSongs();
 
-        endTime = System.nanoTime();
+                endTime = System.nanoTime();
 
-        double cachedLoadTime = (endTime - startTime) / 1_000_000.0;
+                double cachedLoadTime = (endTime - startTime) / 1_000_000.0;
 
-        // Display performance results
-        System.out.println("Performance Test");
-        System.out.println("------------------------------");
-        System.out.println("Initial load: " + initialLoadTime + " ms");
-        System.out.println("Cached load: " + cachedLoadTime + " ms");
-        System.out.println("Same object: " + (songs == cachedSongs));
-        System.out.println();
+                // Display performance results
+                System.out.println("Performance Test");
+                System.out.println("------------------------------");
+                System.out.println("Initial load: " + initialLoadTime + " ms");
+                System.out.println("Cached load: " + cachedLoadTime + " ms");
+                System.out.println("Same object: " + (songs == cachedSongs));
+                System.out.println();
 
-        System.out.println("Media Storage Test");
-        System.out.println("------------------------------");
-        System.out.println("Total songs loaded: " + songs.size());
+                System.out.println("Media Storage Test");
+                System.out.println("------------------------------");
+                System.out.println("Total songs loaded: " + songs.size());
 
-        JsonNode firstSong = songs.get(0);
+                Song firstSong = songs.get(0);
 
-        System.out.println("First song:");
-        System.out.println("Title: " + firstSong.get("title").asText());
-        System.out.println("Artists: " + firstSong.get("artists"));
-        System.out.println("Genres: " + firstSong.get("genres"));
-        System.out.println("Popularity: " + firstSong.get("popularity"));
-        System.out.println("Media ID: " + firstSong.get("mediaId"));
+                System.out.println("First song:");
+                System.out.println("Title: " + firstSong.getTitle());
+                System.out.println("Artists: " + firstSong.getArtists());
+                System.out.println("Genres: " + firstSong.getGenres());
+                System.out.println("Popularity: " + firstSong.getPopularity());
+                System.out.println("Media ID: " + firstSong.getMediaId());
 
-        System.out.println("Memory Test");
-System.out.println("------------------------------");
+                // HashMap lookup test
+                System.out.println();
+                System.out.println("HashMap Test");
+                System.out.println("------------------------------");
 
-System.out.println("Memory before: "
-        + memoryBefore / (1024.0 * 1024.0) + " MiB");
+                startTime = System.nanoTime();
 
-System.out.println("Memory after: "
-        + memoryAfter / (1024.0 * 1024.0) + " MiB");
+                Song foundSong = MediaStorage.getSongById(firstSong.getMediaId());
 
-System.out.println("Catalog memory usage: "
-        + memoryUsed + " MiB");
+                endTime = System.nanoTime();
 
-System.out.println("Maximum JVM heap: "
-        + runtime.maxMemory() / (1024.0 * 1024.0) + " MiB");
+                double lookupTime = (endTime - startTime) / 1_000_000.0;
 
-System.out.println();
-    }
+                System.out.println("Lookup time: " + lookupTime + " ms");
+                System.out.println("Song found: " + (foundSong != null));
+                System.out.println("Same object: " + (firstSong == foundSong));
+                System.out.println("Missing ID test: "
+                                + (MediaStorage.getSongById("INVALID_ID") == null));
+
+                System.out.println();
+
+                System.out.println("Memory Test");
+                System.out.println("------------------------------");
+
+                System.out.println("Memory before: "
+                                + memoryBefore / (1024.0 * 1024.0) + " MiB");
+
+                System.out.println("Memory after: "
+                                + memoryAfter / (1024.0 * 1024.0) + " MiB");
+
+                System.out.println("Catalog memory usage: "
+                                + memoryUsed + " MiB");
+
+                System.out.println("Maximum JVM heap: "
+                                + runtime.maxMemory() / (1024.0 * 1024.0) + " MiB");
+
+                System.out.println();
+        }
 }
