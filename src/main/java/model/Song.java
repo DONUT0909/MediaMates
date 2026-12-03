@@ -19,63 +19,61 @@ public final class Song implements Media {
 
     // Track information
     private final List<Integer> popularity;
-    private final int durationMs;
-    private final boolean explicit;
+    private final Integer durationMs;
+    private final Boolean explicit;
 
     // Audio characteristics
-    private final double danceability;
-    private final double energy;
-    private final int key;
-    private final double loudness;
-    private final int mode;
-    private final double speechiness;
-    private final double acousticness;
-    private final double instrumentalness;
-    private final double liveness;
-    private final double valence;
-    private final double tempo;
-    private final int timeSignature;
+    private final Double danceability;
+    private final Double energy;
+    private final Integer key;
+    private final Double loudness;
+    private final Integer mode;
+    private final Double speechiness;
+    private final Double acousticness;
+    private final Double instrumentalness;
+    private final Double liveness;
+    private final Double valence;
+    private final Double tempo;
+    private final Integer timeSignature;
 
     // Original dataset information
     private final List<Integer> sourceIndices;
     private final List<SourceRecord> sourceRecords;
 
-
-
-
     @JsonCreator
     public Song(
-        @JsonProperty("mediaId") String mediaId,
-        @JsonProperty("trackId") String trackId,
-        @JsonProperty("title") String title,
-        @JsonProperty("artists") List<String> artists,
-        @JsonProperty("albumName") String albumName,
-        @JsonProperty("genres") List<String> genres,
-        @JsonProperty("popularity") List<Integer> popularity,
-        @JsonProperty("durationMs") int durationMs,
-        @JsonProperty("explicit") boolean explicit,
-        @JsonProperty("danceability") double danceability,
-        @JsonProperty("energy") double energy,
-        @JsonProperty("key") int key,
-        @JsonProperty("loudness") double loudness,
-        @JsonProperty("mode") int mode,
-        @JsonProperty("speechiness") double speechiness,
-        @JsonProperty("acousticness") double acousticness,
-        @JsonProperty("instrumentalness") double instrumentalness,
-        @JsonProperty("liveness") double liveness,
-        @JsonProperty("valence") double valence,
-        @JsonProperty("tempo") double tempo,
-        @JsonProperty("timeSignature") int timeSignature,
-        @JsonProperty("sourceIndices") List<Integer> sourceIndices,
-        @JsonProperty("sourceRecords") List<SourceRecord> sourceRecords
-    ) {
+            @JsonProperty("mediaId") String mediaId,
+            @JsonProperty("trackId") String trackId,
+            @JsonProperty("title") String title,
+            @JsonProperty("artists") List<String> artists,
+            @JsonProperty("albumName") String albumName,
+            @JsonProperty("genres") List<String> genres,
+            @JsonProperty("popularity") List<Integer> popularity,
+            @JsonProperty("durationMs") Integer durationMs,
+            @JsonProperty("explicit") Boolean explicit,
+            @JsonProperty("danceability") Double danceability,
+            @JsonProperty("energy") Double energy,
+            @JsonProperty("key") Integer key,
+            @JsonProperty("loudness") Double loudness,
+            @JsonProperty("mode") Integer mode,
+            @JsonProperty("speechiness") Double speechiness,
+            @JsonProperty("acousticness") Double acousticness,
+            @JsonProperty("instrumentalness") Double instrumentalness,
+            @JsonProperty("liveness") Double liveness,
+            @JsonProperty("valence") Double valence,
+            @JsonProperty("tempo") Double tempo,
+            @JsonProperty("timeSignature") Integer timeSignature,
+            @JsonProperty("sourceIndices") List<Integer> sourceIndices,
+            @JsonProperty("sourceRecords") List<SourceRecord> sourceRecords) {
         this.mediaId = mediaId;
         this.trackId = trackId;
         this.title = title;
         this.artists = List.copyOf(artists);
         this.albumName = albumName;
         this.genres = List.copyOf(genres);
-        this.popularity = List.copyOf(popularity);
+        this.popularity = popularity == null
+                ? List.of()
+                : List.copyOf(popularity);
         this.durationMs = durationMs;
         this.explicit = explicit;
         this.danceability = danceability;
@@ -90,18 +88,57 @@ public final class Song implements Media {
         this.valence = valence;
         this.tempo = tempo;
         this.timeSignature = timeSignature;
-        this.sourceIndices = List.copyOf(sourceIndices);
-        this.sourceRecords = List.copyOf(sourceRecords);
+        this.sourceIndices = sourceIndices == null
+                ? List.of()
+                : List.copyOf(sourceIndices);
+        this.sourceRecords = sourceRecords == null
+                ? List.of()
+                : List.copyOf(sourceRecords);
+
+                
     }
 
+    // Creates a manually added song without requiring Spotify metadata
+public Song(
+        String mediaId,
+        String title,
+        List<String> artists,
+        List<String> genres) {
+
+    this(
+        mediaId,
+        null,       // trackId
+        title,
+        artists,
+        null,       // albumName
+        genres,
+        List.of(),  // popularity
+        null,       // durationMs
+        null,       // explicit
+        null,       // danceability
+        null,       // energy
+        null,       // key
+        null,       // loudness
+        null,       // mode
+        null,       // speechiness
+        null,       // acousticness
+        null,       // instrumentalness
+        null,       // liveness
+        null,       // valence
+        null,       // tempo
+        null,       // timeSignature
+        List.of(),  // sourceIndices
+        List.of()   // sourceRecords
+    );
+}
 
     // Identification
 
-        @Override
-@JsonIgnore
-public MediaType getType() {
-    return MediaType.SONG;
-}
+    @Override
+    @JsonIgnore
+    public MediaType getType() {
+        return MediaType.SONG;
+    }
 
     @Override
     public String getMediaId() {
@@ -127,10 +164,10 @@ public MediaType getType() {
         return albumName;
     }
 
-@Override
-public List<String> getGenres() {
-    return genres;
-}
+    @Override
+    public List<String> getGenres() {
+        return genres;
+    }
 
     // Track information
 
@@ -138,61 +175,61 @@ public List<String> getGenres() {
         return popularity;
     }
 
-    public int getDurationMs() {
+    public Integer getDurationMs() {
         return durationMs;
     }
 
-    public boolean isExplicit() {
+    public Boolean isExplicit() {
         return explicit;
     }
 
     // Audio characteristics
 
-    public double getDanceability() {
+    public Double getDanceability() {
         return danceability;
     }
 
-    public double getEnergy() {
+    public Double getEnergy() {
         return energy;
     }
 
-    public int getKey() {
+    public Integer getKey() {
         return key;
     }
 
-    public double getLoudness() {
+    public Double getLoudness() {
         return loudness;
     }
 
-    public int getMode() {
+    public Integer getMode() {
         return mode;
     }
 
-    public double getSpeechiness() {
+    public Double getSpeechiness() {
         return speechiness;
     }
 
-    public double getAcousticness() {
+    public Double getAcousticness() {
         return acousticness;
     }
 
-    public double getInstrumentalness() {
+    public Double getInstrumentalness() {
         return instrumentalness;
     }
 
-    public double getLiveness() {
+    public Double getLiveness() {
         return liveness;
     }
 
-    public double getValence() {
+    public Double getValence() {
         return valence;
     }
 
-    public double getTempo() {
+    public Double getTempo() {
         return tempo;
     }
 
-    public int getTimeSignature() {
+    public Integer getTimeSignature() {
         return timeSignature;
     }
 
@@ -206,13 +243,11 @@ public List<String> getGenres() {
         return sourceRecords;
     }
 
-
     // Original dataset record
     public record SourceRecord(
-        int sourceIndex,
-        int popularity,
-        List<String> genres
-    ) {
+            int sourceIndex,
+            int popularity,
+            List<String> genres) {
         public SourceRecord {
             genres = List.copyOf(genres);
         }

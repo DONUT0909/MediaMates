@@ -435,5 +435,70 @@ public class MediaStorageTest {
 
                 System.out.println("Final catalog count correct: "
                                 + (MediaStorage.loadBooks().size() == bookCountBeforeUpdate));
+
+                                // Tests manual song creation without Spotify metadata
+System.out.println();
+System.out.println("Manual Song Creation Test");
+System.out.println("------------------------------");
+
+String manualSongId = MediaStorage.generateMediaId(MediaType.SONG);
+
+Song manualSong = new Song(
+    manualSongId,
+    "Test Song",
+    List.of("Test Artist"),
+    List.of("Rock", "Pop")
+);
+
+System.out.println("Media ID: " + manualSong.getMediaId());
+System.out.println("Title: " + manualSong.getTitle());
+System.out.println("Artists: " + manualSong.getArtists());
+System.out.println("Genres: " + manualSong.getGenres());
+System.out.println("Media type: " + manualSong.getType());
+
+// Verify missing optional metadata
+System.out.println("Track ID absent: "
+        + (manualSong.getTrackId() == null));
+
+System.out.println("Album absent: "
+        + (manualSong.getAlbumName() == null));
+
+System.out.println("Duration absent: "
+        + (manualSong.getDurationMs() == null));
+
+System.out.println("Explicit status absent: "
+        + (manualSong.isExplicit() == null));
+
+System.out.println("Audio metadata absent: "
+        + (manualSong.getEnergy() == null
+        && manualSong.getDanceability() == null
+        && manualSong.getTempo() == null));
+
+System.out.println("Popularity empty: "
+        + manualSong.getPopularity().isEmpty());
+
+System.out.println("Source indices empty: "
+        + manualSong.getSourceIndices().isEmpty());
+
+System.out.println("Source records empty: "
+        + manualSong.getSourceRecords().isEmpty());
+
+// Verify catalog addition and indexed retrieval
+int songCountBeforeAddition = MediaStorage.loadSongs().size();
+
+MediaStorage.addMedia(manualSong);
+
+System.out.println("Song added successfully: "
+        + (MediaStorage.loadSongs().size()
+        == songCountBeforeAddition + 1));
+
+System.out.println("Song found by ID: "
+        + (MediaStorage.getSongById(manualSongId) == manualSong));
+
+System.out.println("Universal lookup successful: "
+        + (MediaStorage.getMediaById(manualSongId) == manualSong));
+
+System.out.println("Final song count: "
+        + MediaStorage.loadSongs().size());
         }
 }
