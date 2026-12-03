@@ -3,6 +3,7 @@ package model;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public final class Song implements Media {
 
@@ -38,6 +39,8 @@ public final class Song implements Media {
     // Original dataset information
     private final List<Integer> sourceIndices;
     private final List<SourceRecord> sourceRecords;
+
+
 
 
     @JsonCreator
@@ -94,6 +97,12 @@ public final class Song implements Media {
 
     // Identification
 
+        @Override
+@JsonIgnore
+public MediaType getType() {
+    return MediaType.SONG;
+}
+
     @Override
     public String getMediaId() {
         return mediaId;
@@ -118,9 +127,10 @@ public final class Song implements Media {
         return albumName;
     }
 
-    public List<String> getGenres() {
-        return genres;
-    }
+@Override
+public List<String> getGenres() {
+    return genres;
+}
 
     // Track information
 
