@@ -4,7 +4,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -21,6 +23,12 @@ import java.util.UUID;
 
 import java.util.Collections;
 
+import java.util.Set;
+import java.util.HashSet;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
 public class MediaStorage {
 
     private static final MediaStorage instance = new MediaStorage();
@@ -31,6 +39,10 @@ public class MediaStorage {
     private final File songsFile;
     private final File moviesFile;
     private final File booksFile;
+    // JSON files for permanently storing media additions and modifications
+    private final File songsChangesFile;
+    private final File moviesChangesFile;
+    private final File booksChangesFile;
 
     // Cached media catalogs
     private List<Song> songs;
@@ -45,80 +57,141 @@ public class MediaStorage {
     private Map<String, Song> songIndex;
     private Map<String, Book> bookIndex;
     private Map<String, Movie> movieIndex;
+    // Tracks newly added and modified media records
+    private final Map<String, Song> songChanges = new HashMap<>();
+    private final Map<String, Book> bookChanges = new HashMap<>();
+    private final Map<String, Movie> movieChanges = new HashMap<>();
 
+    // Initializes the original catalog and configurable change file paths
     private MediaStorage() {
         mapper = new ObjectMapper();
 
+        // Original media catalogs
         songsFile = new File("data/songs.json");
         moviesFile = new File("data/movies.json");
         booksFile = new File("data/books.json");
+
+        // Determines where media changes will be saved
+        String changesDirectory = System.getProperty(
+                "mediamates.changesDirectory",
+                "data/changes");
+
+        // Media additions and modifications
+        songsChangesFile = new File(changesDirectory, "songs_changes.json");
+        moviesChangesFile = new File(changesDirectory, "movies_changes.json");
+        booksChangesFile = new File(changesDirectory, "books_changes.json");
     }
 
     public static MediaStorage getInstance() {
         return instance;
     }
 
-    // Load song catalog
+    // Loads the original song catalog and applies saved changes
     public static List<Song> loadSongs() {
 
         if (instance.songs == null) {
 
-            instance.songs = instance.loadCatalog(
-                    instance.songsFile,
-                    new TypeReference<List<Song>>() {
-                    });
+            TypeReference<List<Song>> type = new TypeReference<List<Song>>() {
+            };
 
-            instance.songsView = Collections.unmodifiableList(instance.songs);
+            // Load the original song catalog
+            List<Song> originalSongs = instance.loadCatalog(
+                    instance.songsFile, type);
 
-            instance.songIndex = new HashMap<>();
+            // Load previously saved additions and modifications
+            Map<String, Song> savedChanges = instance.loadChanges(
+                    instance.songsChangesFile, type);
 
-            for (Song song : instance.songs) {
-                instance.songIndex.put(song.getMediaId(), song);
+            // Combine original songs with saved changes
+            List<Song> mergedSongs = instance.mergeCatalog(
+                    originalSongs, savedChanges);
+
+            // Build the HashMap index
+            Map<String, Song> index = new HashMap<>();
+
+            for (Song song : mergedSongs) {
+                index.put(song.getMediaId(), song);
             }
+
+            // Initialize the cached storage
+            instance.songChanges.putAll(savedChanges);
+            instance.songIndex = index;
+            instance.songsView = Collections.unmodifiableList(mergedSongs);
+            instance.songs = mergedSongs;
         }
 
         return instance.songsView;
     }
 
-    // Load book catalog
+    // Loads the original book catalog and applies saved changes
     public static List<Book> loadBooks() {
 
         if (instance.books == null) {
 
-            instance.books = instance.loadCatalog(
-                    instance.booksFile,
-                    new TypeReference<List<Book>>() {
-                    });
+            TypeReference<List<Book>> type = new TypeReference<List<Book>>() {
+            };
 
-            instance.booksView = Collections.unmodifiableList(instance.books);
+            // Load the original book catalog
+            List<Book> originalBooks = instance.loadCatalog(
+                    instance.booksFile, type);
 
-            instance.bookIndex = new HashMap<>();
+            // Load previously saved additions and modifications
+            Map<String, Book> savedChanges = instance.loadChanges(
+                    instance.booksChangesFile, type);
 
-            for (Book book : instance.books) {
-                instance.bookIndex.put(book.getMediaId(), book);
+            // Combine original books with saved changes
+            List<Book> mergedBooks = instance.mergeCatalog(
+                    originalBooks, savedChanges);
+
+            // Build the HashMap index
+            Map<String, Book> index = new HashMap<>();
+
+            for (Book book : mergedBooks) {
+                index.put(book.getMediaId(), book);
             }
+
+            // Initialize the cached storage
+            instance.bookChanges.putAll(savedChanges);
+            instance.bookIndex = index;
+            instance.booksView = Collections.unmodifiableList(mergedBooks);
+            instance.books = mergedBooks;
         }
 
         return instance.booksView;
     }
 
-    // Load movie catalog
+    // Loads the original movie catalog and applies saved changes
     public static List<Movie> loadMovies() {
 
         if (instance.movies == null) {
 
-            instance.movies = instance.loadCatalog(
-                    instance.moviesFile,
-                    new TypeReference<List<Movie>>() {
-                    });
+            TypeReference<List<Movie>> type = new TypeReference<List<Movie>>() {
+            };
 
-            instance.moviesView = Collections.unmodifiableList(instance.movies);
+            // Load the original movie catalog
+            List<Movie> originalMovies = instance.loadCatalog(
+                    instance.moviesFile, type);
 
-            instance.movieIndex = new HashMap<>();
+            // Load previously saved additions and modifications
+            Map<String, Movie> savedChanges = instance.loadChanges(
+                    instance.moviesChangesFile, type);
 
-            for (Movie movie : instance.movies) {
-                instance.movieIndex.put(movie.getMediaId(), movie);
+            // Combine original movies with saved changes
+            List<Movie> mergedMovies = instance.mergeCatalog(
+                    originalMovies, savedChanges);
+
+            // Build the HashMap index
+            Map<String, Movie> index = new HashMap<>();
+
+            for (Movie movie : mergedMovies) {
+                index.put(movie.getMediaId(), movie);
             }
+
+            // Initialize the cached storage
+            instance.movieChanges.putAll(savedChanges);
+            instance.movieIndex = index;
+            instance.moviesView = Collections.unmodifiableList(mergedMovies);
+            instance.movies = mergedMovies;
         }
 
         return instance.moviesView;
@@ -303,18 +376,36 @@ public class MediaStorage {
 
             case SONG:
                 Song song = (Song) media;
+
+                instance.persistChange(
+                        instance.songsChangesFile,
+                        instance.songChanges,
+                        song);
+
                 instance.songs.add(song);
                 instance.songIndex.put(mediaId, song);
                 break;
 
             case BOOK:
                 Book book = (Book) media;
+
+                instance.persistChange(
+                        instance.booksChangesFile,
+                        instance.bookChanges,
+                        book);
+
                 instance.books.add(book);
                 instance.bookIndex.put(mediaId, book);
                 break;
 
             case MOVIE:
                 Movie movie = (Movie) media;
+
+                instance.persistChange(
+                        instance.moviesChangesFile,
+                        instance.movieChanges,
+                        movie);
+
                 instance.movies.add(movie);
                 instance.movieIndex.put(mediaId, movie);
                 break;
@@ -342,29 +433,50 @@ public class MediaStorage {
                     "Media type cannot be changed.");
         }
 
-        switch (media.getType()) {
+switch (media.getType()) {
 
-            case SONG:
-                Song song = (Song) media;
+    case SONG:
+        Song song = (Song) media;
 
-                replaceMedia(instance.songs, song);
-                instance.songIndex.put(mediaId, song);
-                break;
+        // Permanently save the updated song
+        instance.persistChange(
+                instance.songsChangesFile,
+                instance.songChanges,
+                song);
 
-            case BOOK:
-                Book book = (Book) media;
+        // Update the master catalog and HashMap index
+        replaceMedia(instance.songs, song);
+        instance.songIndex.put(mediaId, song);
+        break;
 
-                replaceMedia(instance.books, book);
-                instance.bookIndex.put(mediaId, book);
-                break;
+    case BOOK:
+        Book book = (Book) media;
 
-            case MOVIE:
-                Movie movie = (Movie) media;
+        // Permanently save the updated book
+        instance.persistChange(
+                instance.booksChangesFile,
+                instance.bookChanges,
+                book);
 
-                replaceMedia(instance.movies, movie);
-                instance.movieIndex.put(mediaId, movie);
-                break;
-        }
+        // Update the master catalog and HashMap index
+        replaceMedia(instance.books, book);
+        instance.bookIndex.put(mediaId, book);
+        break;
+
+    case MOVIE:
+        Movie movie = (Movie) media;
+
+        // Permanently save the updated movie
+        instance.persistChange(
+                instance.moviesChangesFile,
+                instance.movieChanges,
+                movie);
+
+        // Update the master catalog and HashMap index
+        replaceMedia(instance.movies, movie);
+        instance.movieIndex.put(mediaId, movie);
+        break;
+}
     }
 
     private static <T extends Media> void replaceMedia(
@@ -382,6 +494,141 @@ public class MediaStorage {
 
         throw new IllegalStateException(
                 "Media not found in master catalog.");
+    }
+
+    // Saves a media change before updating the in-memory change map
+    private <T extends Media> void persistChange(
+            File file,
+            Map<String, T> changes,
+            T media) {
+
+        // Create a temporary copy of the existing changes
+        Map<String, T> pendingChanges = new HashMap<>(changes);
+
+        // Add or replace the media record
+        pendingChanges.put(media.getMediaId(), media);
+
+        // Save the updated changes to disk
+        saveChanges(file, pendingChanges);
+
+        // Update the in-memory map only after a successful save
+        changes.put(media.getMediaId(), media);
+    }
+
+    // Permanently saves media additions and modifications to JSON
+    private <T extends Media> void saveChanges(
+            File file,
+            Map<String, T> changes) {
+
+        Path destination = file.toPath().toAbsolutePath();
+        Path temporaryFile = null;
+
+        try {
+
+            // Create the changes directory if it does not exist
+            Files.createDirectories(destination.getParent());
+
+            // Create a temporary file in the same directory
+            temporaryFile = Files.createTempFile(
+                    destination.getParent(),
+                    file.getName(),
+                    ".tmp");
+
+            // Serialize only the changed media records
+            mapper.writerWithDefaultPrettyPrinter().writeValue(
+                    temporaryFile.toFile(),
+                    new ArrayList<>(changes.values()));
+
+            // Replace the previous JSON file after successful writing
+            Files.move(
+                    temporaryFile,
+                    destination,
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+
+        } catch (IOException e) {
+
+            throw new RuntimeException(
+                    "Failed to save " + file.getName(), e);
+
+        } finally {
+
+            // Remove any temporary file remaining after a failed save
+            if (temporaryFile != null) {
+
+                try {
+                    Files.deleteIfExists(temporaryFile);
+
+                } catch (IOException e) {
+                    temporaryFile.toFile().deleteOnExit();
+                }
+            }
+        }
+    }
+
+    // Merges saved additions and modifications into the master catalog
+    private <T extends Media> List<T> mergeCatalog(
+            List<T> originalCatalog,
+            Map<String, T> changes) {
+
+        List<T> mergedCatalog = new ArrayList<>();
+        Set<String> existingIds = new HashSet<>();
+
+        // Preserve original catalog order and apply modifications
+        for (T media : originalCatalog) {
+
+            String mediaId = media.getMediaId();
+
+            if (!existingIds.add(mediaId)) {
+                throw new IllegalStateException(
+                        "Duplicate media ID: " + mediaId);
+            }
+
+            mergedCatalog.add(
+                    changes.getOrDefault(mediaId, media));
+        }
+
+        // Append newly added media
+        for (T media : changes.values()) {
+
+            if (existingIds.add(media.getMediaId())) {
+                mergedCatalog.add(media);
+            }
+        }
+
+        return mergedCatalog;
+    }
+
+    // Loads previously saved media additions and modifications
+    private <T extends Media> Map<String, T> loadChanges(
+            File file,
+            TypeReference<List<T>> type) {
+
+        Map<String, T> changes = new HashMap<>();
+
+        // A missing change file means no changes have been saved
+        if (!file.exists()) {
+            return changes;
+        }
+
+        List<T> savedChanges = loadCatalog(file, type);
+
+        // Index saved changes by their unique media IDs
+        for (T media : savedChanges) {
+
+            if (media == null) {
+                throw new IllegalStateException(
+                        "Null media found in " + file.getName());
+            }
+
+            if (changes.putIfAbsent(media.getMediaId(), media) != null) {
+                throw new IllegalStateException(
+                        "Duplicate media ID in " + file.getName()
+                                + ": " + media.getMediaId());
+            }
+        }
+
+        return changes;
     }
 
     // Generic JSON catalog loader

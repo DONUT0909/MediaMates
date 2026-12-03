@@ -14,10 +14,15 @@ import model.MediaValidation;
 import java.util.Arrays;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
 
 public class MediaStorageTest {
 
         public static void main(String[] args) {
+                // Configure isolated storage before initializing MediaStorage
+                configureTestEnvironment();
 
                 MediaStorage storage = MediaStorage.getInstance();
                 MediaStorage secondStorage = MediaStorage.getInstance();
@@ -1040,6 +1045,38 @@ public class MediaStorageTest {
 
                 System.out.println("Final movie count: " +
                                 MediaStorage.loadMovies().size());
+        }
+
+        // Creates an isolated temporary directory for media storage testing
+        private static void configureTestEnvironment() {
+                try {
+                        Path testDirectory = Files.createTempDirectory(
+                                        "mediamates-test-");
+
+                        // Schedule the temporary directory for deletion
+                        testDirectory.toFile().deleteOnExit();
+
+                        // Schedule temporary JSON files for deletion
+                        testDirectory.resolve("songs_changes.json")
+                                        .toFile().deleteOnExit();
+
+                        testDirectory.resolve("books_changes.json")
+                                        .toFile().deleteOnExit();
+
+                        testDirectory.resolve("movies_changes.json")
+                                        .toFile().deleteOnExit();
+
+                        // Configure the storage destination before Singleton initialization
+                        System.setProperty(
+                                        "mediamates.changesDirectory",
+                                        testDirectory.toAbsolutePath().toString());
+
+                        System.out.println("Test directory: " + testDirectory);
+
+                } catch (IOException e) {
+                        throw new RuntimeException(
+                                        "Failed to create testing environment.", e);
+                }
         }
 
         // Tests JSON serialization and deserialization of a media object
