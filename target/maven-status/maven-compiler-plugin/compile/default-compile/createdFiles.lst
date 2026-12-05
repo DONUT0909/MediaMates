@@ -1,3 +1,6 @@
-com\mediamates\Main.class
-model\Review.class
-manager\ReviewManager.class
+manager/ReviewController.class
+manager/ReviewManager.class
+model/Review.class
+com/mediamates/ReviewControllerTest.class
+manager/ReviewStorage.class
+com/mediamates/Main.class
