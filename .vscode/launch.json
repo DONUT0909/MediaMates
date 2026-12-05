@@ -4,6 +4,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "RecommendationIntegrationTest",
+            "request": "launch",
+            "mainClass": "manager.RecommendationIntegrationTest",
+            "projectName": "MediaMates"
+        },
+        {
+            "type": "java",
             "name": "BackendIntegrationTest",
             "request": "launch",
             "mainClass": "manager.BackendIntegrationTest",
