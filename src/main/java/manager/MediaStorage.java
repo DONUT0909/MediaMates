@@ -1,5 +1,4 @@
 package manager;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -7,24 +6,16 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
-
 import model.Song;
 import model.Book;
 import model.Movie;
-
 import model.MediaType;
 import model.Media;
 import java.util.ArrayList;
-
 import java.util.UUID;
-
 import java.util.Collections;
-
-import java.util.Set;
-import java.util.HashSet;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
