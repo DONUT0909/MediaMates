@@ -18,7 +18,17 @@ public class ReviewController {
 
     // Creates the review controller.
     public ReviewController() {
-        reviewManager = new ReviewManager();
+        this(new ReviewManager());
+    }
+
+    // Allows backend components to share an existing review manager.
+    public ReviewController(ReviewManager reviewManager) {
+        if (reviewManager == null) {
+            throw new IllegalArgumentException(
+                    "ReviewManager cannot be null.");
+        }
+
+        this.reviewManager = reviewManager;
     }
 
         // Gets all reviews for a specific book, movie, or song.
