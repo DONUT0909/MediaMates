@@ -1,0 +1,21 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "ReviewControllerTest",
+            "request": "launch",
+            "mainClass": "com.mediamates.ReviewControllerTest",
+            "projectName": "MediaMates"
+        },
+        {
+            "type": "java",
+            "name": "MediaMates - JavaFX",
+            "request": "launch",
+            "mainClass": "com.mediamates.Main",
+            "projectName": "MediaMates",
+            "vmArgs": "--module-path \"C:/Users/taylo/.m2/repository/org/openjfx/javafx-base/21.0.2/javafx-base-21.0.2-win.jar;C:/Users/taylo/.m2/repository/org/openjfx/javafx-graphics/21.0.2/javafx-graphics-21.0.2-win.jar;C:/Users/taylo/.m2/repository/org/openjfx/javafx-controls/21.0.2/javafx-controls-21.0.2-win.jar;C:/Users/taylo/.m2/repository/org/openjfx/javafx-fxml/21.0.2/javafx-fxml-21.0.2-win.jar\" --add-modules javafx.controls,javafx.fxml"
+        }
+    ]
+}
