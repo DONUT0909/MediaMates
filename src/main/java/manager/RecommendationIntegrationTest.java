@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.Comparator;
 import java.util.stream.Stream;
 import com.mediamates.ReviewControllerTest;
+
 public class RecommendationIntegrationTest {
 
         // Creates an isolated environment for recommendation testing.
@@ -281,135 +282,128 @@ public class RecommendationIntegrationTest {
 
                         ReviewControllerTest.main(new String[0]);
 
-                        
-                        
                         // Tests whether separate review components share updated review data.
-System.out.println("\n--- Shared Review Access Test ---");
+                        System.out.println("\n--- Shared Review Access Test ---");
 
-ReviewManager separateManager = new ReviewManager();
-ReviewController controller = new ReviewController(separateManager);
+                        ReviewManager separateManager = new ReviewManager();
+                        ReviewController controller = new ReviewController(separateManager);
 
-int originalReviewCount = separateManager.getAllReviews().size();
+                        int originalReviewCount = separateManager.getAllReviews().size();
 
-controller.addReview(
-        songA.getMediaId(),
-        "IntegrationUser",
-        3,
-        "Testing shared review access");
+                        controller.addReview(
+                                        songA.getMediaId(),
+                                        "IntegrationUser",
+                                        3,
+                                        "Testing shared review access");
 
-System.out.println("Original review count: "
-        + originalReviewCount);
+                        System.out.println("Original review count: "
+                                        + originalReviewCount);
 
-System.out.println("Controller review count: "
-        + controller.getAllReviews().size());
+                        System.out.println("Controller review count: "
+                                        + controller.getAllReviews().size());
 
-System.out.println("Separate manager review count: "
-        + separateManager.getAllReviews().size());
+                        System.out.println("Separate manager review count: "
+                                        + separateManager.getAllReviews().size());
 
-System.out.println("Shared review access: "
-        + (controller.getAllReviews().size()
-                == separateManager.getAllReviews().size()));
+                        System.out.println("Shared review access: "
+                                        + (controller.getAllReviews().size() == separateManager.getAllReviews()
+                                                        .size()));
 
-                // Automatically verifies that both components share updated reviews.
-verify("Controller review addition",
-        controller.getAllReviews().size() == originalReviewCount + 1);
+                        // Automatically verifies that both components share updated reviews.
+                        verify("Controller review addition",
+                                        controller.getAllReviews().size() == originalReviewCount + 1);
 
-verify("Shared manager review addition",
-        separateManager.getAllReviews().size() == originalReviewCount + 1);
+                        verify("Shared manager review addition",
+                                        separateManager.getAllReviews().size() == originalReviewCount + 1);
 
-verify("Shared review average rating",
-        separateManager.getAverageRating(songA.getMediaId()) == 4.0);
+                        verify("Shared review average rating",
+                                        separateManager.getAverageRating(songA.getMediaId()) == 4.0);
 
-System.out.println("All 3 shared review checks passed.");
+                        System.out.println("All 3 shared review checks passed.");
 
-// Tests deletion of all reviews associated with one media item.
-System.out.println("\n--- Bulk Review Deletion Test ---");
+                        // Tests deletion of all reviews associated with one media item.
+                        System.out.println("\n--- Bulk Review Deletion Test ---");
 
-int reviewCountBeforeDeletion =
-        separateManager.getAllReviews().size();
+                        int reviewCountBeforeDeletion = separateManager.getAllReviews().size();
 
-int songAReviewCount =
-        separateManager.getReviewsForMedia(songA.getMediaId()).size();
+                        int songAReviewCount = separateManager.getReviewsForMedia(songA.getMediaId()).size();
 
-controller.deleteReviewsForMedia(songA.getMediaId());
+                        controller.deleteReviewsForMedia(songA.getMediaId());
 
-verify("Correct number of reviews before deletion",
-        songAReviewCount == 2);
+                        verify("Correct number of reviews before deletion",
+                                        songAReviewCount == 2);
 
-verify("All associated reviews removed",
-        separateManager.getReviewsForMedia(
-                songA.getMediaId()).isEmpty());
+                        verify("All associated reviews removed",
+                                        separateManager.getReviewsForMedia(
+                                                        songA.getMediaId()).isEmpty());
 
-verify("Unrelated reviews preserved",
-        separateManager.getAllReviews().size()
-                == reviewCountBeforeDeletion - songAReviewCount);
+                        verify("Unrelated reviews preserved",
+                                        separateManager.getAllReviews().size() == reviewCountBeforeDeletion
+                                                        - songAReviewCount);
 
-verify("Deleted media average rating reset",
-        separateManager.getAverageRating(songA.getMediaId()) == 0.0);
+                        verify("Deleted media average rating reset",
+                                        separateManager.getAverageRating(songA.getMediaId()) == 0.0);
 
-// Verifies that review deletions are saved to JSON.
-ReviewManager deletionReload = new ReviewManager();
+                        // Verifies that review deletions are saved to JSON.
+                        ReviewManager deletionReload = new ReviewManager();
 
-verify("Review deletion persistence",
-        deletionReload.getReviewsForMedia(
-                songA.getMediaId()).isEmpty()
-                && deletionReload.getAllReviews().size()
-                == reviewCountBeforeDeletion - songAReviewCount);
+                        verify("Review deletion persistence",
+                                        deletionReload.getReviewsForMedia(
+                                                        songA.getMediaId()).isEmpty()
+                                                        && deletionReload.getAllReviews()
+                                                                        .size() == reviewCountBeforeDeletion
+                                                                                        - songAReviewCount);
 
+                        // Tests rejection of invalid review inputs.
+                        System.out.println("\n--- Invalid Review Input Test ---");
 
-                
-                // Tests rejection of invalid review inputs.
-System.out.println("\n--- Invalid Review Input Test ---");
+                        int reviewCountBeforeInvalidTests = separateManager.getAllReviews().size();
 
-int reviewCountBeforeInvalidTests =
-        separateManager.getAllReviews().size();
+                        verifyInvalidInput("Rating below minimum",
+                                        () -> controller.addReview(
+                                                        songA.getMediaId(), "TestUser", 0, "Test"));
 
-verifyInvalidInput("Rating below minimum",
-        () -> controller.addReview(
-                songA.getMediaId(), "TestUser", 0, "Test"));
+                        verifyInvalidInput("Rating above maximum",
+                                        () -> controller.addReview(
+                                                        songA.getMediaId(), "TestUser", 6, "Test"));
 
-verifyInvalidInput("Rating above maximum",
-        () -> controller.addReview(
-                songA.getMediaId(), "TestUser", 6, "Test"));
+                        verifyInvalidInput("Empty media ID",
+                                        () -> controller.addReview(
+                                                        "", "TestUser", 5, "Test"));
 
-verifyInvalidInput("Empty media ID",
-        () -> controller.addReview(
-                "", "TestUser", 5, "Test"));
+                        verifyInvalidInput("Empty username",
+                                        () -> controller.addReview(
+                                                        songA.getMediaId(), "", 5, "Test"));
 
-verifyInvalidInput("Empty username",
-        () -> controller.addReview(
-                songA.getMediaId(), "", 5, "Test"));
+                        verifyInvalidInput("Empty comment",
+                                        () -> controller.addReview(
+                                                        songA.getMediaId(), "TestUser", 5, ""));
 
-verifyInvalidInput("Empty comment",
-        () -> controller.addReview(
-                songA.getMediaId(), "TestUser", 5, ""));
+                        verifyInvalidInput("Null review",
+                                        () -> separateManager.addReview(null));
 
-verifyInvalidInput("Null review",
-        () -> separateManager.addReview(null));
+                        // Retrieves an existing review for modification testing.
+                        Review existingReview = separateManager.getReviewsForMedia(
+                                        songB.getMediaId()).get(0);
 
-// Retrieves an existing review for modification testing.
-Review existingReview = separateManager.getReviewsForMedia(
-        songB.getMediaId()).get(0);
+                        verifyInvalidInput("Invalid edited rating",
+                                        () -> controller.editReview(
+                                                        existingReview.getReviewId(), 6, "Test"));
 
-verifyInvalidInput("Invalid edited rating",
-        () -> controller.editReview(
-                existingReview.getReviewId(), 6, "Test"));
+                        verifyInvalidInput("Invalid edited comment",
+                                        () -> controller.editReview(
+                                                        existingReview.getReviewId(), 4, ""));
 
-verifyInvalidInput("Invalid edited comment",
-        () -> controller.editReview(
-                existingReview.getReviewId(), 4, ""));
+                        verifyInvalidInput("Empty review ID for deletion",
+                                        () -> controller.deleteReview(""));
 
-verifyInvalidInput("Empty review ID for deletion",
-        () -> controller.deleteReview(""));
+                        verify("Review count unchanged after invalid inputs",
+                                        separateManager.getAllReviews().size() == reviewCountBeforeInvalidTests);
 
-verify("Review count unchanged after invalid inputs",
-        separateManager.getAllReviews().size()
-                == reviewCountBeforeInvalidTests);
+                        verify("Existing rating unchanged after invalid edits",
+                                        existingReview.getRating() == 4);
 
-verify("Existing rating unchanged after invalid edits",
-        existingReview.getRating() == 4);
-
-System.out.println("All 11 invalid input checks passed.");
+                        System.out.println("All 11 invalid input checks passed.");
 
                         return;
                 }
@@ -490,28 +484,28 @@ System.out.println("All 11 invalid input checks passed.");
                 }
         }
 
-    // Verifies a test condition and stops execution if it fails.
-    private static void verify(String testName, boolean condition) {
-        if (!condition) {
-            throw new IllegalStateException(
-                    "FAILED: " + testName);
+        // Verifies a test condition and stops execution if it fails.
+        private static void verify(String testName, boolean condition) {
+                if (!condition) {
+                        throw new IllegalStateException(
+                                        "FAILED: " + testName);
+                }
+
+                System.out.println("PASS: " + testName);
         }
 
-        System.out.println("PASS: " + testName);
-    }
+        // Verifies that invalid inputs throw the expected exception.
+        private static void verifyInvalidInput(
+                        String testName, Runnable operation) {
 
-    // Verifies that invalid inputs throw the expected exception.
-    private static void verifyInvalidInput(
-            String testName, Runnable operation) {
+                try {
+                        operation.run();
+                } catch (IllegalArgumentException e) {
+                        System.out.println("PASS: " + testName);
+                        return;
+                }
 
-        try {
-            operation.run();
-        } catch (IllegalArgumentException e) {
-            System.out.println("PASS: " + testName);
-            return;
+                throw new IllegalStateException(
+                                "FAILED: " + testName);
         }
-
-        throw new IllegalStateException(
-                "FAILED: " + testName);
-    }
 }

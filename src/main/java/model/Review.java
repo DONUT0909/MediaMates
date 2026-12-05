@@ -38,7 +38,6 @@ public class Review {
     // Keeps track of when the review was first created.
     private LocalDateTime date;
 
-
     /*
      * Constructor
      *
@@ -87,13 +86,12 @@ public class Review {
         this.date = LocalDateTime.now();
     }
 
-
     /*
      * This constructor is used when loading a review from JSON.
      * It keeps the original review ID and date instead of
      * generating new ones.
      */
-      @JsonCreator
+    @JsonCreator
     public Review(
             @JsonProperty("reviewId") String reviewId,
             @JsonProperty("mediaId") String mediaId,
@@ -136,7 +134,6 @@ public class Review {
         this.date = (date == null) ? LocalDateTime.now() : date;
     }
 
-
     /*
      * validateRating()
      *
@@ -147,11 +144,9 @@ public class Review {
 
         if (rating < 1 || rating > 5) {
             throw new IllegalArgumentException(
-                "Rating must be between 1 and 5."
-            );
+                    "Rating must be between 1 and 5.");
         }
     }
-
 
     /*
      * Getter Methods
@@ -190,7 +185,6 @@ public class Review {
         return date;
     }
 
-
     /*
      * Setter Methods
      *
@@ -210,8 +204,7 @@ public class Review {
 
         if (comment == null || comment.isBlank()) {
             throw new IllegalArgumentException(
-                "Comment cannot be empty."
-            );
+                    "Comment cannot be empty.");
         }
 
         this.comment = comment.trim();

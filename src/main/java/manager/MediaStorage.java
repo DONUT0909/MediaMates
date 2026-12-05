@@ -1,4 +1,5 @@
 package manager;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -424,50 +425,50 @@ public class MediaStorage {
                     "Media type cannot be changed.");
         }
 
-switch (media.getType()) {
+        switch (media.getType()) {
 
-    case SONG:
-        Song song = (Song) media;
+            case SONG:
+                Song song = (Song) media;
 
-        // Permanently save the updated song
-        instance.persistChange(
-                instance.songsChangesFile,
-                instance.songChanges,
-                song);
+                // Permanently save the updated song
+                instance.persistChange(
+                        instance.songsChangesFile,
+                        instance.songChanges,
+                        song);
 
-        // Update the master catalog and HashMap index
-        replaceMedia(instance.songs, song);
-        instance.songIndex.put(mediaId, song);
-        break;
+                // Update the master catalog and HashMap index
+                replaceMedia(instance.songs, song);
+                instance.songIndex.put(mediaId, song);
+                break;
 
-    case BOOK:
-        Book book = (Book) media;
+            case BOOK:
+                Book book = (Book) media;
 
-        // Permanently save the updated book
-        instance.persistChange(
-                instance.booksChangesFile,
-                instance.bookChanges,
-                book);
+                // Permanently save the updated book
+                instance.persistChange(
+                        instance.booksChangesFile,
+                        instance.bookChanges,
+                        book);
 
-        // Update the master catalog and HashMap index
-        replaceMedia(instance.books, book);
-        instance.bookIndex.put(mediaId, book);
-        break;
+                // Update the master catalog and HashMap index
+                replaceMedia(instance.books, book);
+                instance.bookIndex.put(mediaId, book);
+                break;
 
-    case MOVIE:
-        Movie movie = (Movie) media;
+            case MOVIE:
+                Movie movie = (Movie) media;
 
-        // Permanently save the updated movie
-        instance.persistChange(
-                instance.moviesChangesFile,
-                instance.movieChanges,
-                movie);
+                // Permanently save the updated movie
+                instance.persistChange(
+                        instance.moviesChangesFile,
+                        instance.movieChanges,
+                        movie);
 
-        // Update the master catalog and HashMap index
-        replaceMedia(instance.movies, movie);
-        instance.movieIndex.put(mediaId, movie);
-        break;
-}
+                // Update the master catalog and HashMap index
+                replaceMedia(instance.movies, movie);
+                instance.movieIndex.put(mediaId, movie);
+                break;
+        }
     }
 
     private static <T extends Media> void replaceMedia(
