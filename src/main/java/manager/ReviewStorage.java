@@ -40,7 +40,6 @@ public class ReviewStorage {
         mapper.enable(SerializationFeature.INDENT_OUTPUT);
     }
 
-
     /*
      * Saves all reviews to reviews.json.
      */
@@ -69,11 +68,9 @@ public class ReviewStorage {
 
             // Reads the reviews from the JSON file.
             return mapper.readValue(
-                file,
-                mapper.getTypeFactory().constructCollectionType(
-                    List.class, Review.class
-                )
-            );
+                    file,
+                    mapper.getTypeFactory().constructCollectionType(
+                            List.class, Review.class));
 
         } catch (IOException e) {
             throw new RuntimeException("Could not load reviews.", e);

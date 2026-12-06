@@ -18,7 +18,7 @@ import model.Review;
 
 public class ReviewManager {
 
-        // This is where we keep all the reviews.
+    // This is where we keep all the reviews.
     private List<Review> reviews;
 
     // Handles saving and loading reviews from the JSON file.
@@ -90,7 +90,6 @@ public class ReviewManager {
         return new ArrayList<>(reviews);
     }
 
-
     /*
      * Finds one review using its review ID.
      * Returns the review if we find it, or null if it doesn't exist.
@@ -112,7 +111,6 @@ public class ReviewManager {
         // Returns null if we couldn't find the review.
         return null;
     }
-
 
     /*
      * Finds a review and changes its rating and comment.
@@ -144,10 +142,10 @@ public class ReviewManager {
                 review.setRating(rating);
                 review.setComment(comment);
 
-    // Saves the updated review.
-    storage.saveReviews(reviews);
+                // Saves the updated review.
+                storage.saveReviews(reviews);
 
-    return true;
+                return true;
             }
         }
 
@@ -168,8 +166,7 @@ public class ReviewManager {
 
         // Removes the review with the matching ID.
         boolean deleted = reviews.removeIf(
-            review -> review.getReviewId().equals(reviewId.trim())
-        );
+                review -> review.getReviewId().equals(reviewId.trim()));
 
         // Saves the list if a review was deleted.
         if (deleted) {
@@ -191,12 +188,11 @@ public class ReviewManager {
         }
 
         // Removes all reviews connected to this media item.
-    reviews.removeIf(
-        review -> review.getMediaId().equals(mediaId.trim())
-    );
+        reviews.removeIf(
+                review -> review.getMediaId().equals(mediaId.trim()));
 
-    // Saves the updated list.
-    storage.saveReviews(reviews);
+        // Saves the updated list.
+        storage.saveReviews(reviews);
     }
 
     /*

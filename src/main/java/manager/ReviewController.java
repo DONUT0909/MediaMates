@@ -18,10 +18,20 @@ public class ReviewController {
 
     // Creates the review controller.
     public ReviewController() {
-        reviewManager = new ReviewManager();
+        this(new ReviewManager());
     }
 
-        // Gets all reviews for a specific book, movie, or song.
+    // Allows backend components to share an existing review manager.
+    public ReviewController(ReviewManager reviewManager) {
+        if (reviewManager == null) {
+            throw new IllegalArgumentException(
+                    "ReviewManager cannot be null.");
+        }
+
+        this.reviewManager = reviewManager;
+    }
+
+    // Gets all reviews for a specific book, movie, or song.
     public List<Review> getReviewsForMedia(String mediaId) {
         return reviewManager.getReviewsForMedia(mediaId);
     }
@@ -32,7 +42,7 @@ public class ReviewController {
         reviewManager.addReview(review);
     }
 
-        // Edits an existing review.
+    // Edits an existing review.
     public boolean editReview(String reviewId, int rating, String comment) {
         return reviewManager.editReview(reviewId, rating, comment);
     }
@@ -47,7 +57,7 @@ public class ReviewController {
         reviewManager.deleteReviewsForMedia(mediaId);
     }
 
-        // Finds a review using its ID.
+    // Finds a review using its ID.
     public Review getReviewById(String reviewId) {
         return reviewManager.getReviewById(reviewId);
     }
@@ -57,7 +67,7 @@ public class ReviewController {
         return reviewManager.getAverageRating(mediaId);
     }
 
-        // Gets every review saved in MediaMates.
+    // Gets every review saved in MediaMates.
     public List<Review> getAllReviews() {
         return reviewManager.getAllReviews();
     }
