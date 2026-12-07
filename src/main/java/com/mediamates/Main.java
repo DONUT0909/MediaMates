@@ -9,6 +9,8 @@
 
 package com.mediamates;
 
+import manager.ReviewManager;
+import manager.ReviewController;
 import javafx.application.Application;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
@@ -34,6 +36,10 @@ public class Main extends Application {
 
     private Stage primaryStage;
     private String username;
+    // Shared review objects used throughout the application.
+private ReviewManager reviewManager = new ReviewManager();
+private ReviewController reviewController =
+        new ReviewController(reviewManager);
     public static void main(String[] args) {
         //Starts the JavaFX application.
         launch(args);
