@@ -15,6 +15,16 @@ public class MediaManager {
         MediaStorage.addMedia(media);
     }
 
+    // Removes media from its catalog and persistent storage.
+    public boolean removeMedia(String mediaId) {
+        return MediaStorage.removeMedia(mediaId);
+    }
+
+    // Persists an updated media object through the shared storage system.
+    public void updateMedia(Media media) {
+        MediaStorage.updateMedia(media);
+    }
+
     // Returns a working copy containing all media categories.
     public ArrayList<Media> getMediaList() {
         ArrayList<Media> mediaList = new ArrayList<>();

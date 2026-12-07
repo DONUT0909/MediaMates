@@ -1,0 +1,19 @@
+[ {
+  "mediaId" : "BOOK_d58a8af4-7a6e-4e94-8845-796e1082977e",
+  "title" : "Lalala",
+  "authors" : [ "Lalala", "Lololo" ],
+  "genres" : [ "Fantasy", "Comedy" ],
+  "releaseYear" : 2026,
+  "pageCount" : 100,
+  "isbn" : "1234567891234",
+  "averageRating" : 0.0
+}, {
+  "mediaId" : "BOOK_5928085f-8fe1-4d7a-a3ad-dce26bcfb693",
+  "title" : "sdasdada",
+  "authors" : [ "asadasdads" ],
+  "genres" : [ "asdasdasda" ],
+  "releaseYear" : 1990,
+  "pageCount" : 100,
+  "isbn" : "1234567890123",
+  "averageRating" : 0.0
+} ]

@@ -471,6 +471,93 @@ public class MediaStorage {
         }
     }
 
+    // Removes media from both its original catalog and saved changes.
+    public static boolean removeMedia(String mediaId) {
+
+        if (mediaId == null || mediaId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Media ID cannot be empty.");
+        }
+
+        String normalizedId = mediaId.trim();
+        Media media = getMediaById(normalizedId);
+
+        if (media == null) {
+            return false;
+        }
+
+        switch (media.getType()) {
+
+            case SONG:
+                instance.removeMediaFromCatalog(
+                        instance.songsFile,
+                        instance.songsChangesFile,
+                        instance.songs,
+                        instance.songIndex,
+                        instance.songChanges,
+                        normalizedId,
+                        new TypeReference<List<Song>>() {
+                        });
+                break;
+
+            case BOOK:
+                instance.removeMediaFromCatalog(
+                        instance.booksFile,
+                        instance.booksChangesFile,
+                        instance.books,
+                        instance.bookIndex,
+                        instance.bookChanges,
+                        normalizedId,
+                        new TypeReference<List<Book>>() {
+                        });
+                break;
+
+            case MOVIE:
+                instance.removeMediaFromCatalog(
+                        instance.moviesFile,
+                        instance.moviesChangesFile,
+                        instance.movies,
+                        instance.movieIndex,
+                        instance.movieChanges,
+                        normalizedId,
+                        new TypeReference<List<Movie>>() {
+                        });
+                break;
+        }
+
+        return true;
+    }
+
+    private <T extends Media> void removeMediaFromCatalog(
+            File catalogFile,
+            File changesFile,
+            List<T> catalog,
+            Map<String, T> index,
+            Map<String, T> changes,
+            String mediaId,
+            TypeReference<List<T>> type) {
+
+        List<T> originalCatalog = loadCatalog(catalogFile, type);
+        boolean removedFromOriginal = originalCatalog.removeIf(
+                media -> media.getMediaId().equals(mediaId));
+
+        Map<String, T> pendingChanges = new HashMap<>(changes);
+        boolean removedFromChanges = pendingChanges.remove(mediaId) != null;
+
+        if (removedFromOriginal) {
+            writeJsonAtomically(catalogFile, originalCatalog);
+        }
+
+        if (removedFromChanges) {
+            saveChanges(changesFile, pendingChanges);
+        }
+
+        catalog.removeIf(media -> media.getMediaId().equals(mediaId));
+        index.remove(mediaId);
+        changes.clear();
+        changes.putAll(pendingChanges);
+    }
+
     private static <T extends Media> void replaceMedia(
             List<T> catalog, T updatedMedia) {
 
@@ -512,6 +599,11 @@ public class MediaStorage {
             File file,
             Map<String, T> changes) {
 
+        writeJsonAtomically(file, new ArrayList<>(changes.values()));
+    }
+
+    private void writeJsonAtomically(File file, Object value) {
+
         Path destination = file.toPath().toAbsolutePath();
         Path temporaryFile = null;
 
@@ -526,10 +618,9 @@ public class MediaStorage {
                     file.getName(),
                     ".tmp");
 
-            // Serialize only the changed media records
+            // Write the complete JSON value before replacing the destination.
             mapper.writerWithDefaultPrettyPrinter().writeValue(
-                    temporaryFile.toFile(),
-                    new ArrayList<>(changes.values()));
+                    temporaryFile.toFile(), value);
 
             // Replace the previous JSON file after successful writing
             Files.move(
