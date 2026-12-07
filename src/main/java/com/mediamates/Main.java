@@ -10,14 +10,25 @@
 package com.mediamates;
 
 import manager.ReviewManager;
+import model.MediaType;
+import recommendation.RecommendationEngine;
+import model.Media;
 import manager.ReviewController;
+import manager.MediaManager;
+
+import java.util.ArrayList;
+
 import javafx.application.Application;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -31,15 +42,19 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.ListView;
 
 public class Main extends Application {
 
     private Stage primaryStage;
     private String username;
     // Shared review objects used throughout the application.
-private ReviewManager reviewManager = new ReviewManager();
-private ReviewController reviewController =
+    private ReviewManager reviewManager = new ReviewManager();
+    private MediaManager mediaManager = new MediaManager();
+    private ReviewController reviewController =
         new ReviewController(reviewManager);
+    private RecommendationEngine recommendationEngine = new RecommendationEngine();
     public static void main(String[] args) {
         //Starts the JavaFX application.
         launch(args);
@@ -67,7 +82,7 @@ private ReviewController reviewController =
         Label promptLabel = new Label("Enter your name:");
         promptLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
         TextField nameInput = new TextField();
-        nameInput.setPromptText("Your name..");
+        nameInput.setPromptText("Your name...");
         nameInput.setMaxWidth(400);
 
         //Submit button and action
@@ -266,8 +281,6 @@ private ReviewController reviewController =
     }
         */
     
-    // Media modify page - Contains add, remove, modify
-    // FIXME - This doesn't go anywhere right now! Add later
     private Scene mediaModifyPage() {
         Label titleLabel = new Label("Add, remove, and edit media");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -305,9 +318,9 @@ private ReviewController reviewController =
 
         // Connect buttons to sub-screens
         //FIXME
-        addBtn.setOnAction(event -> primaryStage.setScene(showModifyPage()));
-        removeBtn.setOnAction(event -> primaryStage.setScene(showViewPage()));
-        editBtn.setOnAction(event -> primaryStage.setScene(showRecPage()));
+        addBtn.setOnAction(event -> primaryStage.setScene(changeMediaPage("add")));
+        removeBtn.setOnAction(event -> primaryStage.setScene(changeMediaPage("remove")));
+        editBtn.setOnAction(event -> primaryStage.setScene(changeMediaPage("edit")));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
         topRow.setStyle("-fx-background-color: #78b2ec;");
@@ -316,6 +329,103 @@ private ReviewController reviewController =
         bottomRow.setStyle("-fx-background-color: #8078ec;");
 
         VBox btnColumn = new VBox(15, addBtn, removeBtn, editBtn);
+        btnColumn.setAlignment(Pos.CENTER);
+
+        VBox root = new VBox(15, topRow, askLabel, btnColumn,
+             verticalSpacer, bottomRow);
+        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
+
+        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+
+        root.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                backBtn.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
+    // Change media page - Takes an act and is different depending on it
+    private Scene changeMediaPage(String act) {
+        // Set up labels so they can be modified in if statements
+        Label titleLabel = new Label();
+        Label askLabel = new Label();
+
+        // For aligning labels in corners
+        // Horizontal spacers push left and right labels apart
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        // Vertical spacer pushes top and bottom HBoxes apart
+        Region verticalSpacer = new Region();
+        VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
+        Button backBtn = new Button("Back");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        backBtn.setOnAction(event -> primaryStage.setScene(mediaModifyPage()));
+
+        // Navigation buttons
+        Button bookBtn = new Button("Book");
+        Button songBtn = new Button("Song");
+        Button movieBtn = new Button("Movie");
+
+        // Set same width + font
+        bookBtn.setPrefWidth(400);
+        bookBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        songBtn.setPrefWidth(400);
+        songBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        movieBtn.setPrefWidth(400);
+        movieBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+
+        if (act.equals("add")) {
+            titleLabel.setText("Add media");
+            titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+            askLabel.setText("What would you like to add?");
+            askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+            // Connect buttons to sub-screens
+            bookBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("add", "book")));
+            songBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("add", "song")));
+            movieBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("add", "movie")));
+        }
+
+        if (act.equals("remove")) {
+            titleLabel.setText("Remove media");
+            titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+            askLabel.setText("What would you like to remove?");
+            askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+            // Connect buttons to sub-screens
+            bookBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("remove", "book")));
+            songBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("remove", "song")));
+            movieBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("remove", "movie")));
+        }
+        
+        if (act.equals("edit")) {
+            titleLabel.setText("Edit media");
+            titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+            askLabel.setText("What would you like to edit?");
+            askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+            // Connect buttons to sub-screens
+            bookBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("edit", "book")));
+            songBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("edit", "song")));
+            movieBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("edit", "movie")));
+        }
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #78b2ec;");
+
+        HBox bottomRow = new HBox(backBtn, verticalSpacer);
+        bottomRow.setStyle("-fx-background-color: #8078ec;");
+
+        VBox btnColumn = new VBox(15, bookBtn, songBtn, movieBtn);
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
@@ -404,6 +514,112 @@ private ReviewController reviewController =
         return new Scene(root, 800, 600);
     }
 
+    // Change media page - Takes an act and is different depending on it
+    private Scene finalModifyPage(String act, String choice) {
+        // Set up labels so they can be modified in if statements
+        Label titleLabel = new Label();
+        Label askLabel = new Label();
+
+        // For aligning labels in corners
+        // Horizontal spacers push left and right labels apart
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        // Vertical spacer pushes top and bottom HBoxes apart
+        Region verticalSpacer = new Region();
+        VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
+        Button backBtn = new Button("Back");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        // Dynamic back button
+        if (act.equals("add")) {
+            backBtn.setOnAction(event -> primaryStage.setScene(changeMediaPage("add")));
+        }
+        if (act.equals("remove")) {
+            backBtn.setOnAction(event -> primaryStage.setScene(changeMediaPage("remove")));
+        }
+        if (act.equals("edit")) {
+            backBtn.setOnAction(event -> primaryStage.setScene(changeMediaPage("edit")));
+        }
+
+        // Navigation buttons
+        Button bookBtn = new Button("Book");
+        Button songBtn = new Button("Song");
+        Button movieBtn = new Button("Movie");
+
+        // Set same width + font
+        bookBtn.setPrefWidth(400);
+        bookBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        songBtn.setPrefWidth(400);
+        songBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        movieBtn.setPrefWidth(400);
+        movieBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+
+        if (act.equals("add")) {
+            titleLabel.setText("Add media");
+            titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+            askLabel.setText("What would you like to add?");
+            askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+            // Connect buttons to sub-screens
+            bookBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("add", "book")));
+            songBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("add", "song")));
+            movieBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("add", "movie")));
+        }
+
+        if (act.equals("remove")) {
+            titleLabel.setText("Remove media");
+            titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+            askLabel.setText("What would you like to remove?");
+            askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+            // Connect buttons to sub-screens
+            bookBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("remove", "book")));
+            songBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("remove", "song")));
+            movieBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("remove", "movie")));
+        }
+        
+        if (act.equals("edit")) {
+            titleLabel.setText("Edit media");
+            titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+            askLabel.setText("What would you like to edit?");
+            askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+            // Connect buttons to sub-screens
+            bookBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("edit", "book")));
+            songBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("edit", "song")));
+            movieBtn.setOnAction(event -> primaryStage.setScene(finalModifyPage("edit", "movie")));
+        }
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #78b2ec;");
+
+        HBox bottomRow = new HBox(backBtn, verticalSpacer);
+        bottomRow.setStyle("-fx-background-color: #8078ec;");
+
+        VBox btnColumn = new VBox(15, bookBtn, songBtn, movieBtn);
+        btnColumn.setAlignment(Pos.CENTER);
+
+        VBox root = new VBox(15, topRow, askLabel, btnColumn,
+             verticalSpacer, bottomRow);
+        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
+
+        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+
+        root.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                backBtn.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
     //--------------------------------------------------------------------------
 
     // View page - Contains print, search, sort
@@ -446,9 +662,9 @@ private ReviewController reviewController =
 
         // Connect buttons to sub-screens
         //FIXME
-        viewBtn.setOnAction(event -> primaryStage.setScene(showModifyPage()));
-        searchBtn.setOnAction(event -> primaryStage.setScene(showViewPage()));
-        sortBtn.setOnAction(event -> primaryStage.setScene(showRecPage()));
+        viewBtn.setOnAction(event -> primaryStage.setScene(viewAllPage()));
+        searchBtn.setOnAction(event -> primaryStage.setScene(searchPage()));
+        sortBtn.setOnAction(event -> primaryStage.setScene(sortPage()));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
         topRow.setStyle("-fx-background-color: #ecde78;");
@@ -469,6 +685,200 @@ private ReviewController reviewController =
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85,0,0,0));
+
+        root.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                backBtn.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
+    private Scene viewAllPage() {
+        Label titleLabel = new Label("View all media and reviews");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+
+        // Place all media and reviews in a list view
+        ListView<Media> listView = new ListView<>();
+        listView.setItems(FXCollections.observableArrayList(mediaManager.getMediaList()));
+        listView.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(Media media, boolean empty) {
+                super.updateItem(media, empty);
+                if (empty || media == null) {
+                    setText(null);
+                } else {
+                    setText(media.getTitle() + " (" + media.getType() + ")");
+                }
+            }
+        });
+        double rowHeight = 24.0;
+        listView.setFixedCellSize(rowHeight);
+        listView.setPrefHeight(rowHeight * 15 + 2);
+        listView.setMaxHeight(rowHeight * 15 + 2);
+
+        // Horizontal spacers push left and right labels apart
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        // Vertical spacer pushes top and bottom HBoxes apart
+        Region verticalSpacer = new Region();
+        VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
+        Button backBtn = new Button("Back");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        backBtn.setOnAction(event -> primaryStage.setScene(showViewPage()));
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #ecde78;");
+
+        HBox bottomRow = new HBox(backBtn, verticalSpacer);
+        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+
+        VBox root = new VBox(15, topRow, listView,
+             verticalSpacer, bottomRow);
+        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
+
+        root.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                backBtn.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
+    // Search page - Contains search features
+    private Scene searchPage() {
+        Label titleLabel = new Label("Search for media");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+
+        // Place all media in an observable list for searching
+        ObservableList<Media> mediaList = FXCollections.observableArrayList(mediaManager.getMediaList());
+
+        // Wrap in a filtered list
+        FilteredList<Media> filteredList = new FilteredList<>(mediaList, p -> true);
+
+        // Search bar
+        TextField searchField = new TextField();
+        searchField.setPromptText("Search by title...");
+
+        // Update the filter predicate whenever the search field changes
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+            filteredList.setPredicate(media -> {
+                // If filter text is empty, display all media
+                if (newValue == null || newValue.isEmpty()) {
+                    return true;
+                }
+                return media.getTitle().toLowerCase().contains(newValue.toLowerCase());
+            });
+        });
+
+        // List view to display filtered results
+        ListView<Media> listView = new ListView<>(filteredList);
+        listView.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(Media media, boolean empty) {
+                super.updateItem(media, empty);
+                if (empty || media == null) {
+                    setText(null);
+                } else {
+                    setText(media.getTitle() + " (" + media.getType() + ")");
+                }
+            }
+        });
+
+        // Horizontal spacers push left and right labels apart
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        // Vertical spacer pushes top and bottom HBoxes apart
+        Region verticalSpacer = new Region();
+        VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
+        Button backBtn = new Button("Back");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        backBtn.setOnAction(event -> primaryStage.setScene(showViewPage()));
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #ecde78;");
+
+        HBox bottomRow = new HBox(backBtn, verticalSpacer);
+        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+
+        VBox root = new VBox(15, topRow, searchField, listView,
+             verticalSpacer, bottomRow);
+        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
+
+        root.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                backBtn.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
+    // Sort page - Contains sort features
+    // FIXME - This doesn't do anything right now because there is no sort method
+    private Scene sortPage() {
+        Label titleLabel = new Label("Sort media by parameter");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+        Label askLabel = new Label("What parameter would you like to sort by?");
+        askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
+
+        // Horizontal spacers push left and right labels apart
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        // Vertical spacer pushes top and bottom HBoxes apart
+        Region verticalSpacer = new Region();
+        VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
+        Button backBtn = new Button("Back");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        backBtn.setOnAction(event -> primaryStage.setScene(showViewPage()));
+
+        Button titleBtn = new Button("Sort by title");
+        Button typeBtn = new Button("Sort by type");
+        Button ratingBtn = new Button("Sort by rating");
+
+        // Set same width + font
+        titleBtn.setPrefWidth(400);
+        titleBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        typeBtn.setPrefWidth(400);
+        typeBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        ratingBtn.setPrefWidth(400);
+        ratingBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #ecde78;");
+
+        HBox belowTop = new HBox(askLabel, topSpacer);
+        belowTop.setStyle("-fx-background-color: #d0b952;");
+
+        HBox bottomRow = new HBox(backBtn, verticalSpacer);
+        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+
+        VBox root = new VBox(15, topRow, titleBtn, typeBtn, ratingBtn,
+             verticalSpacer, bottomRow);
+        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -519,9 +929,9 @@ private ReviewController reviewController =
 
         // Connect buttons to sub-screens
         //FIXME
-        bookBtn.setOnAction(event -> primaryStage.setScene(showModifyPage()));
-        songBtn.setOnAction(event -> primaryStage.setScene(showViewPage()));
-        movieBtn.setOnAction(event -> primaryStage.setScene(showRecPage()));
+        bookBtn.setOnAction(event -> primaryStage.setScene(getRecPage(MediaType.BOOK)));
+        songBtn.setOnAction(event -> primaryStage.setScene(getRecPage(MediaType.SONG)));
+        movieBtn.setOnAction(event -> primaryStage.setScene(getRecPage(MediaType.MOVIE)));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
         topRow.setStyle("-fx-background-color: #f07c7c;");
@@ -538,6 +948,81 @@ private ReviewController reviewController =
         VBox root = new VBox(15, topRow, belowTop, askLabel, btnColumn,
             verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #f4cdda;");
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
+
+        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+
+        root.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                backBtn.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
+    private Scene getRecPage(MediaType mediaType) {
+        // Set up labels so they can be modified in if statements
+        Label titleLabel = new Label();
+        Label askLabel = new Label();
+
+        if (mediaType.equals(MediaType.BOOK)) {
+            titleLabel.setText("Book recommendation");
+        }
+        if (mediaType.equals(MediaType.SONG)) {
+            titleLabel.setText("Song recommendation");
+        }
+        if (mediaType.equals(MediaType.MOVIE)) {
+            titleLabel.setText("Movie recommendation");
+        }
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
+
+        // List for recs
+        ListView<Media> listView = new ListView<>();
+        listView.setPrefHeight(300);
+        listView.setVisible(false);
+        listView.setManaged(false);
+
+        // For aligning labels in corners
+        // Horizontal spacers push left and right labels apart
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        // Vertical spacer pushes top and bottom HBoxes apart
+        Region verticalSpacer = new Region();
+        VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
+        Button backBtn = new Button("Back");
+        backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        backBtn.setOnAction(event -> primaryStage.setScene(showRecPage()));
+
+        // Rec button
+        Button recBtn = new Button("Get my recommendations");
+        recBtn.setOnAction(event -> {
+            listView.setVisible(true);
+            listView.setManaged(true);
+        });
+        recBtn.setPrefWidth(400);
+        recBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+
+        // Get recs
+        ArrayList<Media> recs = recommendationEngine.recommendMedia(mediaManager,
+            reviewManager, username, mediaType);
+        listView.setItems(FXCollections.observableArrayList(recs));
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #78b2ec;");
+
+        HBox bottomRow = new HBox(backBtn, verticalSpacer);
+        bottomRow.setStyle("-fx-background-color: #8078ec;");
+
+        VBox root = new VBox(15, topRow, recBtn, listView,
+             verticalSpacer, bottomRow);
+        root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
