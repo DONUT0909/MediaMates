@@ -20,6 +20,8 @@ import java.util.Collections;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
+import java.util.Objects;
 
 public class MediaStorage {
 
@@ -53,6 +55,8 @@ public class MediaStorage {
     private final Map<String, Song> songChanges = new HashMap<>();
     private final Map<String, Book> bookChanges = new HashMap<>();
     private final Map<String, Movie> movieChanges = new HashMap<>();
+    // Indexes normalized media identities for duplicate detection
+    private final Map<List<String>, Set<String>> mediaIdentityIndex = new HashMap<>();
 
     // Initializes the original catalog and configurable change file paths
     private MediaStorage() {
@@ -103,6 +107,7 @@ public class MediaStorage {
 
             for (Song song : mergedSongs) {
                 index.put(song.getMediaId(), song);
+                instance.registerIdentity(song);
             }
 
             // Initialize the cached storage
@@ -140,6 +145,7 @@ public class MediaStorage {
 
             for (Book book : mergedBooks) {
                 index.put(book.getMediaId(), book);
+                instance.registerIdentity(book);
             }
 
             // Initialize the cached storage
@@ -177,6 +183,7 @@ public class MediaStorage {
 
             for (Movie movie : mergedMovies) {
                 index.put(movie.getMediaId(), movie);
+                instance.registerIdentity(movie);
             }
 
             // Initialize the cached storage
@@ -205,6 +212,216 @@ public class MediaStorage {
     public static Movie getMovieById(String mediaId) {
         loadMovies();
         return instance.movieIndex.get(mediaId);
+    }
+
+    // Normalizes text for case-insensitive identity comparisons
+    private static String normalizeIdentity(String value) {
+        if (value == null) {
+            return "";
+        }
+
+        return value.strip()
+                .replaceAll("(?U)\\s+", " ")
+                .toLowerCase(Locale.ROOT);
+    }
+
+    // Creates a normalized identity for each media category
+    private static List<String> getMediaIdentity(Media media) {
+
+        List<String> identity = new ArrayList<>();
+        List<String> creators;
+
+        identity.add(media.getType().name());
+        identity.add(normalizeIdentity(media.getTitle()));
+
+        switch (media.getType()) {
+
+            case SONG:
+                creators = ((Song) media).getArtists();
+                break;
+
+            case BOOK:
+                creators = ((Book) media).getAuthors();
+                break;
+
+            case MOVIE:
+                creators = ((Movie) media).getDirectors();
+                break;
+
+            default:
+                throw new IllegalArgumentException(
+                        "Unsupported media type.");
+        }
+
+        creators.stream()
+                .map(MediaStorage::normalizeIdentity)
+                .filter(value -> !value.isEmpty())
+                .distinct()
+                .sorted()
+                .forEach(identity::add);
+
+        return List.copyOf(identity);
+    }
+
+    // Normalizes ISBN formatting
+    private static String normalizeIsbn(String isbn) {
+        return normalizeIdentity(isbn)
+                .replaceAll("[\\s-]", "");
+    }
+
+    // Returns all applicable identity keys
+    private static List<List<String>> getIdentityKeys(Media media) {
+
+        List<List<String>> keys = new ArrayList<>();
+        keys.add(getMediaIdentity(media));
+
+        if (media instanceof Book) {
+            String isbn = normalizeIsbn(((Book) media).getIsbn());
+
+            if (!isbn.isEmpty()) {
+                keys.add(List.of("ISBN", isbn));
+            }
+        }
+
+        return keys;
+    }
+
+    // Registers a media object in the identity index
+    private void registerIdentity(Media media) {
+
+        for (List<String> key : getIdentityKeys(media)) {
+            mediaIdentityIndex
+                    .computeIfAbsent(key, k -> new HashSet<>())
+                    .add(media.getMediaId());
+        }
+    }
+
+    // Removes a media object from the identity index
+    private void unregisterIdentity(Media media) {
+
+        for (List<String> key : getIdentityKeys(media)) {
+
+            Set<String> ids = mediaIdentityIndex.get(key);
+
+            if (ids != null) {
+                ids.remove(media.getMediaId());
+
+                if (ids.isEmpty()) {
+                    mediaIdentityIndex.remove(key);
+                }
+            }
+        }
+    }
+
+    // Determines whether two known text values differ
+    private static boolean differentKnownValues(
+            String first, String second) {
+
+        String a = normalizeIdentity(first);
+        String b = normalizeIdentity(second);
+
+        return !a.isEmpty() && !b.isEmpty() && !a.equals(b);
+    }
+
+    // Determines whether two media objects represent duplicate content
+    private static boolean isDuplicate(Media first, Media second) {
+
+        if (first.getType() != second.getType()) {
+            return false;
+        }
+
+        if (first instanceof Book && second instanceof Book) {
+
+            String firstIsbn = normalizeIsbn(((Book) first).getIsbn());
+            String secondIsbn = normalizeIsbn(((Book) second).getIsbn());
+
+            if (!firstIsbn.isEmpty() && firstIsbn.equals(secondIsbn)) {
+                return true;
+            }
+        }
+
+        if (!getMediaIdentity(first).equals(getMediaIdentity(second))) {
+            return false;
+        }
+
+        switch (first.getType()) {
+
+            case SONG:
+                Song firstSong = (Song) first;
+                Song secondSong = (Song) second;
+
+                return !differentKnownValues(
+                        firstSong.getAlbumName(),
+                        secondSong.getAlbumName());
+
+            case BOOK:
+                Book firstBook = (Book) first;
+                Book secondBook = (Book) second;
+
+                if (differentKnownValues(
+                        normalizeIsbn(firstBook.getIsbn()),
+                        normalizeIsbn(secondBook.getIsbn()))) {
+                    return false;
+                }
+
+                return firstBook.getReleaseYear() == null
+                        || secondBook.getReleaseYear() == null
+                        || Objects.equals(
+                                firstBook.getReleaseYear(),
+                                secondBook.getReleaseYear());
+
+            case MOVIE:
+                Movie firstMovie = (Movie) first;
+                Movie secondMovie = (Movie) second;
+
+                return Objects.equals(
+                        firstMovie.getReleaseYear(),
+                        secondMovie.getReleaseYear());
+
+            default:
+                return false;
+        }
+    }
+
+    // Rejects additions or updates that introduce duplicate content
+    private static void validateUniqueMedia(
+            Media media, Media previousMedia) {
+
+        Set<String> candidateIds = new HashSet<>();
+
+        for (List<String> key : getIdentityKeys(media)) {
+
+            Set<String> ids = instance.mediaIdentityIndex.get(key);
+
+            if (ids != null) {
+                candidateIds.addAll(ids);
+            }
+        }
+
+        for (String candidateId : candidateIds) {
+
+            // Do not compare an updated object against itself
+            if (candidateId.equals(media.getMediaId())) {
+                continue;
+            }
+
+            Media existing = getMediaById(candidateId);
+
+            if (existing != null && isDuplicate(media, existing)) {
+
+                // Allow edits that do not introduce a new duplicate
+                if (previousMedia != null
+                        && isDuplicate(previousMedia, existing)) {
+                    continue;
+                }
+
+                throw new IllegalArgumentException(
+                        "Duplicate " +
+                                media.getType().name().toLowerCase(Locale.ROOT)
+                                + ": " + media.getTitle()
+                                + " already exists in the catalog.");
+            }
+        }
     }
 
     public static Media getMediaById(String mediaId) {
@@ -364,6 +581,9 @@ public class MediaStorage {
                     "Duplicate media ID: " + mediaId);
         }
 
+        // Reject duplicate content before persistence
+        validateUniqueMedia(media, null);
+
         switch (mediaType) {
 
             case SONG:
@@ -402,6 +622,9 @@ public class MediaStorage {
                 instance.movieIndex.put(mediaId, movie);
                 break;
         }
+
+        // Register the identity after successful persistence
+        instance.registerIdentity(media);
     }
 
     public static void updateMedia(Media media) {
@@ -424,6 +647,9 @@ public class MediaStorage {
             throw new IllegalArgumentException(
                     "Media type cannot be changed.");
         }
+
+        // Reject updates that introduce duplicate content
+        validateUniqueMedia(media, existingMedia);
 
         switch (media.getType()) {
 
@@ -469,6 +695,12 @@ public class MediaStorage {
                 instance.movieIndex.put(mediaId, movie);
                 break;
         }
+
+        // Remove the previous identity from the HashMap
+        instance.unregisterIdentity(existingMedia);
+
+        // Register the updated identity
+        instance.registerIdentity(media);
     }
 
     // Removes media from both its original catalog and saved changes.
@@ -524,6 +756,9 @@ public class MediaStorage {
                         });
                 break;
         }
+
+        // Remove the identity after successful catalog removal
+        instance.unregisterIdentity(media);
 
         return true;
     }

@@ -59,11 +59,11 @@ public class Main extends Application {
     // Shared review objects used throughout the application.
     private ReviewManager reviewManager = new ReviewManager();
     private MediaManager mediaManager = new MediaManager();
-    private ReviewController reviewController =
-        new ReviewController(reviewManager);
+    private ReviewController reviewController = new ReviewController(reviewManager);
     private RecommendationEngine recommendationEngine = new RecommendationEngine();
+
     public static void main(String[] args) {
-        //Starts the JavaFX application.
+        // Starts the JavaFX application.
         launch(args);
     }
 
@@ -74,7 +74,7 @@ public class Main extends Application {
         this.primaryStage = stage;
         primaryStage.setTitle("MediaMates");
 
-        //Begin with welcome screen
+        // Begin with welcome screen
         primaryStage.setScene(showWelcomeScene());
         primaryStage.show();
     }
@@ -105,7 +105,7 @@ public class Main extends Application {
         nameInput.setPromptText("Your name...");
         nameInput.setMaxWidth(400);
 
-        //Submit button and action
+        // Submit button and action
         Button continueButton = new Button("Continue");
         continueButton.setFocusTraversable(false);
         continueButton.setFont(Font.font("Arial", FontWeight.BOLD, 18));
@@ -119,11 +119,11 @@ public class Main extends Application {
             }
         });
 
-        VBox root = new VBox(15, welcomeLabel, promptLabel, nameInput, 
-            continueButton);
+        VBox root = new VBox(15, welcomeLabel, promptLabel, nameInput,
+                continueButton);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
-        
+
         return new Scene(root, 800, 600);
     }
 
@@ -161,15 +161,15 @@ public class Main extends Application {
         root.setPadding(new Insets(25));
 
         // Specify added margins for all but hiLabel, so that it's close to askLabel
-        VBox.setMargin(askLabel, new Insets(0,0,10,0));
-        VBox.setMargin(changeBtn, new Insets(0,0,10,0));
-        VBox.setMargin(viewBtn, new Insets(0,0,10,0));
-        VBox.setMargin(recBtn, new Insets(0,0,10,0));
+        VBox.setMargin(askLabel, new Insets(0, 0, 10, 0));
+        VBox.setMargin(changeBtn, new Insets(0, 0, 10, 0));
+        VBox.setMargin(viewBtn, new Insets(0, 0, 10, 0));
+        VBox.setMargin(recBtn, new Insets(0, 0, 10, 0));
 
         return new Scene(root, 800, 600);
     }
 
-    //--------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
 
     // Modify choice page - Choose between media or reviews
     private Scene showModifyPage() {
@@ -219,14 +219,14 @@ public class Main extends Application {
 
         HBox buttonRow = new HBox(20, mediaBtn, reviewsBtn);
         buttonRow.setAlignment(Pos.CENTER);
-        
-        VBox root = new VBox(15, topRow, belowTop, askLabel, 
-            buttonRow, verticalSpacer, bottomRow);
+
+        VBox root = new VBox(15, topRow, belowTop, askLabel,
+                buttonRow, verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -236,7 +236,7 @@ public class Main extends Application {
 
         return new Scene(root, 800, 600);
     }
-    
+
     private Scene mediaModifyPage() {
         Label titleLabel = new Label("Add, remove, and edit media");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -277,7 +277,7 @@ public class Main extends Application {
         editBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
         // Connect buttons to sub-screens
-        //FIXME
+        // FIXME
         addBtn.setOnAction(event -> switchScene(changeMediaPage("add")));
         removeBtn.setOnAction(event -> switchScene(changeMediaPage("remove")));
         editBtn.setOnAction(event -> switchScene(changeMediaPage("edit")));
@@ -292,12 +292,12 @@ public class Main extends Application {
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -370,7 +370,7 @@ public class Main extends Application {
             songBtn.setOnAction(event -> switchScene(finalModifyPage("remove", "song")));
             movieBtn.setOnAction(event -> switchScene(finalModifyPage("remove", "movie")));
         }
-        
+
         if (act.equals("edit")) {
             titleLabel.setText("Edit media");
             titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -393,12 +393,12 @@ public class Main extends Application {
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -449,12 +449,9 @@ public class Main extends Application {
         editBtn.setPrefWidth(400);
         editBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
-        addBtn.setOnAction(event ->
-                switchScene(reviewMediaSelectionPage()));
-        removeBtn.setOnAction(event ->
-                switchScene(reviewListPage("remove")));
-        editBtn.setOnAction(event ->
-                switchScene(reviewListPage("edit")));
+        addBtn.setOnAction(event -> switchScene(reviewMediaSelectionPage()));
+        removeBtn.setOnAction(event -> switchScene(reviewListPage("remove")));
+        editBtn.setOnAction(event -> switchScene(reviewListPage("edit")));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
         topRow.setStyle("-fx-background-color: #78b2ec;");
@@ -466,12 +463,12 @@ public class Main extends Application {
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -492,16 +489,15 @@ public class Main extends Application {
 
         ObservableList<Media> mediaList = FXCollections.observableArrayList(
                 mediaManager.getMediaList());
-        FilteredList<Media> filteredList =
-                new FilteredList<>(mediaList, media -> true);
+        FilteredList<Media> filteredList = new FilteredList<>(mediaList, media -> true);
         TextField searchField = new TextField();
         searchField.setFocusTraversable(false);
         searchField.setPromptText("Search by title...");
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             String query = newValue == null
-                    ? "" : newValue.trim().toLowerCase();
-            filteredList.setPredicate(media ->
-                    media.getTitle().toLowerCase().contains(query));
+                    ? ""
+                    : newValue.trim().toLowerCase();
+            filteredList.setPredicate(media -> media.getTitle().toLowerCase().contains(query));
         });
 
         ListView<Media> listView = new ListView<>(filteredList);
@@ -511,13 +507,13 @@ public class Main extends Application {
             protected void updateItem(Media media, boolean empty) {
                 super.updateItem(media, empty);
                 setText(empty || media == null
-                        ? null : media.getTitle() + " (" + media.getType() + ")");
+                        ? null
+                        : media.getTitle() + " (" + media.getType() + ")");
             }
         });
         listView.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
-                Media selectedMedia =
-                        listView.getSelectionModel().getSelectedItem();
+                Media selectedMedia = listView.getSelectionModel().getSelectedItem();
                 if (selectedMedia != null) {
                     switchScene(addReviewForm(selectedMedia));
                 }
@@ -526,8 +522,7 @@ public class Main extends Application {
         Button backBtn = new Button("Back");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        backBtn.setOnAction(event ->
-                switchScene(reviewModifyPage()));
+        backBtn.setOnAction(event -> switchScene(reviewModifyPage()));
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
         HBox topRow = new HBox(titleLabel, topSpacer);
@@ -565,16 +560,15 @@ public class Main extends Application {
 
         ObservableList<Review> reviewList = FXCollections.observableArrayList(
                 reviewController.getAllReviews());
-        FilteredList<Review> filteredList =
-                new FilteredList<>(reviewList, review -> true);
+        FilteredList<Review> filteredList = new FilteredList<>(reviewList, review -> true);
         TextField searchField = new TextField();
         searchField.setFocusTraversable(false);
         searchField.setPromptText("Search by media, user, or comment...");
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             String query = newValue == null
-                    ? "" : newValue.trim().toLowerCase();
-            filteredList.setPredicate(review ->
-                    reviewDisplayText(review).toLowerCase().contains(query));
+                    ? ""
+                    : newValue.trim().toLowerCase();
+            filteredList.setPredicate(review -> reviewDisplayText(review).toLowerCase().contains(query));
         });
 
         ListView<Review> listView = new ListView<>(filteredList);
@@ -584,7 +578,8 @@ public class Main extends Application {
             protected void updateItem(Review review, boolean empty) {
                 super.updateItem(review, empty);
                 setText(empty || review == null
-                        ? null : reviewDisplayText(review));
+                        ? null
+                        : reviewDisplayText(review));
             }
         });
         listView.setOnMouseClicked(event -> {
@@ -592,8 +587,7 @@ public class Main extends Application {
                 return;
             }
 
-            Review selectedReview =
-                    listView.getSelectionModel().getSelectedItem();
+            Review selectedReview = listView.getSelectionModel().getSelectedItem();
             if (selectedReview == null) {
                 return;
             }
@@ -613,8 +607,7 @@ public class Main extends Application {
         Button backBtn = new Button("Back");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        backBtn.setOnAction(event ->
-                switchScene(reviewModifyPage()));
+        backBtn.setOnAction(event -> switchScene(reviewModifyPage()));
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
         HBox topRow = new HBox(titleLabel, topSpacer);
@@ -813,21 +806,41 @@ public class Main extends Application {
 
                     // Validate inputs
                     if (title.isEmpty() || authors.isEmpty() || genres.isEmpty() ||
-                        yearStr.isEmpty() || pagesStr.isEmpty() || isbn.isEmpty()) {
+                            yearStr.isEmpty() || pagesStr.isEmpty() || isbn.isEmpty()) {
                         // Show error message or handle invalid input
                         return;
                     }
 
-                    // Parse numerical values
-                    Integer year = Integer.parseInt(yearStr);
-                    Integer pages = Integer.parseInt(pagesStr);
-                    
-                    // Generate a unique media ID for the book
-                    String mediaID = "BOOK_" + UUID.randomUUID().toString();
+                    try {
+                        // Parse numerical values
+                        Integer year = Integer.parseInt(yearStr);
+                        Integer pages = Integer.parseInt(pagesStr);
 
-                    // Create and add the book to the media manager
-                    Book book = new Book(mediaID, title, authors, genres, year, pages, isbn, 0.0);
-                    mediaManager.addMedia(book);
+                        // Generate a unique media ID
+                        String mediaID = "BOOK_" + UUID.randomUUID().toString();
+
+                        // Create and add the book
+                        Book book = new Book(mediaID, title, authors, genres,
+                                year, pages, isbn, 0.0);
+
+                        mediaManager.addMedia(book);
+
+                    } catch (NumberFormatException exception) {
+                        Alert errorAlert = new Alert(AlertType.ERROR);
+                        errorAlert.setTitle("Invalid Input");
+                        errorAlert.setHeaderText(null);
+                        errorAlert.setContentText("Year and page count must be valid integers.");
+                        errorAlert.showAndWait();
+                        return;
+
+                    } catch (IllegalArgumentException exception) {
+                        Alert errorAlert = new Alert(AlertType.ERROR);
+                        errorAlert.setTitle("Unable to Add Book");
+                        errorAlert.setHeaderText(null);
+                        errorAlert.setContentText(exception.getMessage());
+                        errorAlert.showAndWait();
+                        return;
+                    }
 
                     Alert alert = new Alert(AlertType.INFORMATION);
                     alert.setTitle("Notice");
@@ -841,7 +854,8 @@ public class Main extends Application {
                     switchScene(changeMediaPage("add"));
                 });
                 // Create a VBox to hold the input fields and submit button
-                VBox inputBox = new VBox(10, titleField, authorsField, genresField, yearField, pagesField, isbnField, submitBtn);
+                VBox inputBox = new VBox(10, titleField, authorsField, genresField, yearField, pagesField, isbnField,
+                        submitBtn);
                 return mediaFormScene("Add a book",
                         "Please enter the book's information.", inputBox,
                         () -> switchScene(changeMediaPage("add")));
@@ -865,13 +879,23 @@ public class Main extends Application {
                     String title = titleField.getText().trim();
                     List<String> artists = Arrays.asList(artistsField.getText().trim().split(","));
                     List<String> genres = Arrays.asList(genresField.getText().trim().split(","));
-                    
+
                     // Generate a unique media ID for the song
                     String mediaID = "SONG_" + UUID.randomUUID().toString();
 
                     // Create and add the song to the media manager
-                    Song song = new Song(mediaID, title, artists, genres);
-                    mediaManager.addMedia(song);
+                    try {
+                        Song song = new Song(mediaID, title, artists, genres);
+                        mediaManager.addMedia(song);
+
+                    } catch (IllegalArgumentException exception) {
+                        Alert errorAlert = new Alert(AlertType.ERROR);
+                        errorAlert.setTitle("Unable to Add Song");
+                        errorAlert.setHeaderText(null);
+                        errorAlert.setContentText(exception.getMessage());
+                        errorAlert.showAndWait();
+                        return;
+                    }
 
                     Alert alert = new Alert(AlertType.INFORMATION);
                     alert.setTitle("Notice");
@@ -925,21 +949,41 @@ public class Main extends Application {
 
                     // Validate inputs
                     if (title.isEmpty() || directors.isEmpty() || genres.isEmpty() ||
-                        yearStr.isEmpty() || durationStr.isEmpty() || contentRating.isEmpty()) {
+                            yearStr.isEmpty() || durationStr.isEmpty() || contentRating.isEmpty()) {
                         // Show error message or handle invalid input
                         return;
                     }
 
-                    // Parse numerical values
-                    Integer year = Integer.parseInt(yearStr);
-                    Integer duration = Integer.parseInt(durationStr);
+                    try {
+                        // Parse numerical values
+                        Integer year = Integer.parseInt(yearStr);
+                        Integer duration = Integer.parseInt(durationStr);
 
-                    // Generate a unique media ID for the movie
-                    String mediaID = "MOVIE_" + UUID.randomUUID().toString();
+                        // Generate a unique media ID
+                        String mediaID = "MOVIE_" + UUID.randomUUID().toString();
 
-                    // Create and add the movie to the media manager
-                    Movie movie = new Movie(mediaID, title, directors, genres, year, duration, contentRating);
-                    mediaManager.addMedia(movie);
+                        // Create and add the movie
+                        Movie movie = new Movie(mediaID, title, directors, genres,
+                                year, duration, contentRating);
+
+                        mediaManager.addMedia(movie);
+
+                    } catch (NumberFormatException exception) {
+                        Alert errorAlert = new Alert(AlertType.ERROR);
+                        errorAlert.setTitle("Invalid Input");
+                        errorAlert.setHeaderText(null);
+                        errorAlert.setContentText("Year and duration must be valid integers.");
+                        errorAlert.showAndWait();
+                        return;
+
+                    } catch (IllegalArgumentException exception) {
+                        Alert errorAlert = new Alert(AlertType.ERROR);
+                        errorAlert.setTitle("Unable to Add Movie");
+                        errorAlert.setHeaderText(null);
+                        errorAlert.setContentText(exception.getMessage());
+                        errorAlert.showAndWait();
+                        return;
+                    }
 
                     Alert alert = new Alert(AlertType.INFORMATION);
                     alert.setTitle("Notice");
@@ -953,15 +997,16 @@ public class Main extends Application {
                     switchScene(changeMediaPage("add"));
                 });
                 // Create a VBox to hold the input fields and submit button
-                VBox inputBox = new VBox(10, titleField, directorsField, genresField, yearField, 
-                    durationField, contentRatingField, submitBtn);
+                VBox inputBox = new VBox(10, titleField, directorsField, genresField, yearField,
+                        durationField, contentRatingField, submitBtn);
                 return mediaFormScene("Add a movie",
                         "Please enter the movie's information.", inputBox,
                         () -> switchScene(changeMediaPage("add")));
             }
         }
-        
-        // To remove and edit media, reuse search functionality to find the media item, then remove or edit it
+
+        // To remove and edit media, reuse search functionality to find the media item,
+        // then remove or edit it
         if (act.equals("remove")) {
             backBtn.setOnAction(event -> switchScene(changeMediaPage("remove")));
             // Removing book
@@ -974,12 +1019,13 @@ public class Main extends Application {
                 infoLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
 
                 // Place all books in an observable list for the ListView
-                ObservableList<Media> bookList = FXCollections.observableArrayList(mediaManager.getMediaByType(MediaType.BOOK));
+                ObservableList<Media> bookList = FXCollections
+                        .observableArrayList(mediaManager.getMediaByType(MediaType.BOOK));
 
                 // Wrap in a filtered list
                 FilteredList<Media> filteredList = new FilteredList<>(bookList, p -> true);
 
-                 // Search bar
+                // Search bar
                 TextField searchField = new TextField();
                 searchField.setFocusTraversable(false);
                 searchField.setPromptText("Search by title...");
@@ -1061,12 +1107,13 @@ public class Main extends Application {
                 infoLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
 
                 // Place all songs in an observable list for the ListView
-                ObservableList<Media> songList = FXCollections.observableArrayList(mediaManager.getMediaByType(MediaType.SONG));
+                ObservableList<Media> songList = FXCollections
+                        .observableArrayList(mediaManager.getMediaByType(MediaType.SONG));
 
                 // Wrap in a filtered list
                 FilteredList<Media> filteredList = new FilteredList<>(songList, p -> true);
 
-                 // Search bar
+                // Search bar
                 TextField searchField = new TextField();
                 searchField.setFocusTraversable(false);
                 searchField.setPromptText("Search by title...");
@@ -1148,12 +1195,13 @@ public class Main extends Application {
                 infoLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
 
                 // Place all movies in an observable list for the ListView
-                ObservableList<Media> movieList = FXCollections.observableArrayList(mediaManager.getMediaByType(MediaType.MOVIE));
+                ObservableList<Media> movieList = FXCollections
+                        .observableArrayList(mediaManager.getMediaByType(MediaType.MOVIE));
 
                 // Wrap in a filtered list
                 FilteredList<Media> filteredList = new FilteredList<>(movieList, p -> true);
 
-                 // Search bar
+                // Search bar
                 TextField searchField = new TextField();
                 searchField.setFocusTraversable(false);
                 searchField.setPromptText("Search by title...");
@@ -1238,12 +1286,13 @@ public class Main extends Application {
                 infoLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
 
                 // Place all books in an observable list for the ListView
-                ObservableList<Media> bookList = FXCollections.observableArrayList(mediaManager.getMediaByType(MediaType.BOOK));
+                ObservableList<Media> bookList = FXCollections
+                        .observableArrayList(mediaManager.getMediaByType(MediaType.BOOK));
 
                 // Wrap in a filtered list
                 FilteredList<Media> filteredList = new FilteredList<>(bookList, p -> true);
 
-                 // Search bar
+                // Search bar
                 TextField searchField = new TextField();
                 searchField.setFocusTraversable(false);
                 searchField.setPromptText("Search by title...");
@@ -1310,12 +1359,12 @@ public class Main extends Application {
                             submitBtn.setOnAction(e -> {
                                 String title = titleField.getText().trim();
                                 List<String> authors = Arrays.stream(
-                                                authorsField.getText().split(","))
+                                        authorsField.getText().split(","))
                                         .map(String::trim)
                                         .filter(author -> !author.isEmpty())
                                         .toList();
                                 List<String> genres = Arrays.stream(
-                                                genresField.getText().split(","))
+                                        genresField.getText().split(","))
                                         .map(String::trim)
                                         .filter(genre -> !genre.isEmpty())
                                         .toList();
@@ -1338,9 +1387,11 @@ public class Main extends Application {
                                 Integer pages;
                                 try {
                                     year = yearStr.isEmpty()
-                                            ? null : Integer.valueOf(yearStr);
+                                            ? null
+                                            : Integer.valueOf(yearStr);
                                     pages = pagesStr.isEmpty()
-                                            ? null : Integer.valueOf(pagesStr);
+                                            ? null
+                                            : Integer.valueOf(pagesStr);
                                 } catch (NumberFormatException exception) {
                                     Alert alert = new Alert(AlertType.ERROR);
                                     alert.setTitle("Invalid book");
@@ -1412,14 +1463,13 @@ public class Main extends Application {
             }
         }
 
-        
         VBox root = new VBox(15, topRow, askLabel,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -1453,17 +1503,16 @@ public class Main extends Application {
 
         ObservableList<Media> mediaList = FXCollections.observableArrayList(
                 mediaManager.getMediaByType(mediaType));
-        FilteredList<Media> filteredList =
-                new FilteredList<>(mediaList, media -> true);
+        FilteredList<Media> filteredList = new FilteredList<>(mediaList, media -> true);
 
         TextField searchField = new TextField();
         searchField.setFocusTraversable(false);
         searchField.setPromptText("Search by title...");
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             String query = newValue == null
-                    ? "" : newValue.trim().toLowerCase();
-            filteredList.setPredicate(media ->
-                    media.getTitle().toLowerCase().contains(query));
+                    ? ""
+                    : newValue.trim().toLowerCase();
+            filteredList.setPredicate(media -> media.getTitle().toLowerCase().contains(query));
         });
 
         ListView<Media> listView = new ListView<>(filteredList);
@@ -1473,7 +1522,8 @@ public class Main extends Application {
             protected void updateItem(Media media, boolean empty) {
                 super.updateItem(media, empty);
                 setText(empty || media == null
-                        ? null : media.getTitle() + " (" + media.getType() + ")");
+                        ? null
+                        : media.getTitle() + " (" + media.getType() + ")");
             }
         });
         listView.setOnMouseClicked(event -> {
@@ -1481,8 +1531,7 @@ public class Main extends Application {
                 return;
             }
 
-            Media selectedMedia =
-                    listView.getSelectionModel().getSelectedItem();
+            Media selectedMedia = listView.getSelectionModel().getSelectedItem();
             if (selectedMedia instanceof Song song) {
                 switchScene(editSongForm(song));
             } else if (selectedMedia instanceof Movie movie) {
@@ -1493,8 +1542,7 @@ public class Main extends Application {
         Button backBtn = new Button("Back");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        backBtn.setOnAction(event ->
-                switchScene(changeMediaPage("edit")));
+        backBtn.setOnAction(event -> switchScene(changeMediaPage("edit")));
         Region verticalSpacer = new Region();
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
         Region bottomSpacer = new Region();
@@ -1520,12 +1568,10 @@ public class Main extends Application {
         TextField titleField = new TextField(song.getTitle());
         titleField.setFocusTraversable(false);
         titleField.setPromptText("Title");
-        TextField artistsField =
-                new TextField(String.join(", ", song.getArtists()));
+        TextField artistsField = new TextField(String.join(", ", song.getArtists()));
         artistsField.setFocusTraversable(false);
         artistsField.setPromptText("Artists (comma-separated)");
-        TextField genresField =
-                new TextField(String.join(", ", song.getGenres()));
+        TextField genresField = new TextField(String.join(", ", song.getGenres()));
         genresField.setFocusTraversable(false);
         genresField.setPromptText("Genres (comma-separated)");
 
@@ -1588,12 +1634,10 @@ public class Main extends Application {
         TextField titleField = new TextField(movie.getTitle());
         titleField.setFocusTraversable(false);
         titleField.setPromptText("Title");
-        TextField directorsField =
-                new TextField(String.join(", ", movie.getDirectors()));
+        TextField directorsField = new TextField(String.join(", ", movie.getDirectors()));
         directorsField.setFocusTraversable(false);
         directorsField.setPromptText("Directors (comma-separated)");
-        TextField genresField =
-                new TextField(String.join(", ", movie.getGenres()));
+        TextField genresField = new TextField(String.join(", ", movie.getGenres()));
         genresField.setFocusTraversable(false);
         genresField.setPromptText("Genres (comma-separated)");
         TextField yearField = new TextField(
@@ -1604,8 +1648,7 @@ public class Main extends Application {
                 String.valueOf(movie.getDurationMinutes()));
         durationField.setFocusTraversable(false);
         durationField.setPromptText("Duration (minutes)");
-        TextField contentRatingField =
-                new TextField(movie.getContentRating());
+        TextField contentRatingField = new TextField(movie.getContentRating());
         contentRatingField.setFocusTraversable(false);
         contentRatingField.setPromptText("Content rating");
 
@@ -1614,8 +1657,7 @@ public class Main extends Application {
         submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         submitBtn.setOnAction(event -> {
             String title = titleField.getText().trim();
-            List<String> directors =
-                    parseCommaSeparated(directorsField.getText());
+            List<String> directors = parseCommaSeparated(directorsField.getText());
             List<String> genres = parseCommaSeparated(genresField.getText());
             String yearValue = yearField.getText().trim();
             String durationValue = durationField.getText().trim();
@@ -1720,7 +1762,7 @@ public class Main extends Application {
         alert.showAndWait();
     }
 
-    //--------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
 
     // View page - Contains print, search, sort
     private Scene showViewPage() {
@@ -1764,7 +1806,7 @@ public class Main extends Application {
         sortBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
         // Connect buttons to sub-screens
-        //FIXME
+        // FIXME
         viewBtn.setOnAction(event -> switchScene(viewAllPage()));
         searchBtn.setOnAction(event -> switchScene(searchPage()));
         sortBtn.setOnAction(event -> switchScene(sortPage()));
@@ -1782,12 +1824,12 @@ public class Main extends Application {
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, belowTop, askLabel, btnColumn,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #dbd2b2;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -1821,8 +1863,7 @@ public class Main extends Application {
         });
         listView.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
-                Media selectedMedia =
-                        listView.getSelectionModel().getSelectedItem();
+                Media selectedMedia = listView.getSelectionModel().getSelectedItem();
                 if (selectedMedia != null) {
                     showMediaDetails(selectedMedia, true);
                 }
@@ -1856,7 +1897,7 @@ public class Main extends Application {
         bottomRow.setStyle("-fx-background-color: #e0ec78;");
 
         VBox root = new VBox(15, topRow, infoLabel, listView,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #dbd2b2;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
@@ -1906,8 +1947,7 @@ public class Main extends Application {
 
         if (includeReviews) {
             details.append("\nReviews\n");
-            List<Review> reviews =
-                    reviewManager.getReviewsForMedia(media.getMediaId());
+            List<Review> reviews = reviewManager.getReviewsForMedia(media.getMediaId());
             if (reviews.isEmpty()) {
                 details.append("No reviews yet.\n");
             } else {
@@ -1996,8 +2036,7 @@ public class Main extends Application {
         });
         listView.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
-                Media selectedMedia =
-                        listView.getSelectionModel().getSelectedItem();
+                Media selectedMedia = listView.getSelectionModel().getSelectedItem();
                 if (selectedMedia != null) {
                     showMediaDetails(selectedMedia, true);
                 }
@@ -2027,7 +2066,7 @@ public class Main extends Application {
         bottomRow.setStyle("-fx-background-color: #e0ec78;");
 
         VBox root = new VBox(15, topRow, infoLabel, searchField, listView,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #dbd2b2;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
@@ -2090,7 +2129,7 @@ public class Main extends Application {
         bottomRow.setStyle("-fx-background-color: #e0ec78;");
 
         VBox root = new VBox(15, topRow, titleBtn, typeBtn, ratingBtn,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #dbd2b2;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
@@ -2104,7 +2143,7 @@ public class Main extends Application {
         return new Scene(root, 800, 600);
     }
 
-    //--------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
 
     // Recomendations page - Contains recomendation features
     private Scene showRecPage() {
@@ -2164,12 +2203,12 @@ public class Main extends Application {
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, belowTop, askLabel, btnColumn,
-            verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #f4cdda;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        VBox.setMargin(askLabel, new Insets(85,0,0,0));
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
         root.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -2194,9 +2233,8 @@ public class Main extends Application {
                 "Recommendations based on your review activity.");
         askLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 24));
 
-        ArrayList<Media> recommendations =
-                recommendationEngine.recommendMedia(
-                        mediaManager, reviewManager, username, mediaType);
+        ArrayList<Media> recommendations = recommendationEngine.recommendMedia(
+                mediaManager, reviewManager, username, mediaType);
         Label emptyLabel = new Label(
                 "No recommendations are available yet. Add reviews for this "
                         + mediaType + " or try another category.");
@@ -2257,7 +2295,7 @@ public class Main extends Application {
         bottomRow.setStyle("-fx-background-color: #8078ec;");
 
         VBox root = new VBox(15, topRow, askLabel, listView,
-             verticalSpacer, bottomRow);
+                verticalSpacer, bottomRow);
         root.setStyle("-fx-background-color: #b7e2f6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
