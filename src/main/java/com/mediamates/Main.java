@@ -277,7 +277,6 @@ public class Main extends Application {
         editBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
         // Connect buttons to sub-screens
-        // FIXME
         addBtn.setOnAction(event -> switchScene(changeMediaPage("add")));
         removeBtn.setOnAction(event -> switchScene(changeMediaPage("remove")));
         editBtn.setOnAction(event -> switchScene(changeMediaPage("edit")));
@@ -915,7 +914,6 @@ public class Main extends Application {
                         () -> switchScene(changeMediaPage("add")));
             }
             // Adding movie
-            // FIXME - Placeholder
             if (choice.equals("movie")) {
                 TextField titleField = new TextField();
                 titleField.setPromptText("Title");
@@ -1806,7 +1804,6 @@ public class Main extends Application {
         sortBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
         // Connect buttons to sub-screens
-        // FIXME
         viewBtn.setOnAction(event -> switchScene(viewAllPage()));
         searchBtn.setOnAction(event -> switchScene(searchPage()));
         sortBtn.setOnAction(event -> switchScene(sortPage()));
