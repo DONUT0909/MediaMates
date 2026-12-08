@@ -1,1 +1,80 @@
-[]
+[
+    {
+        "mediaId": "MOVIE_001",
+        "title": "Signal at Dawn",
+        "directors": [
+            "Priya Stone"
+        ],
+        "genres": [
+            "Science Fiction"
+        ],
+        "releaseYear": 2025,
+        "durationMinutes": 108,
+        "contentRating": "Not Rated"
+    },
+    {
+        "mediaId": "MOVIE_002",
+        "title": "Orbit of the Quiet Sun",
+        "directors": [
+            "Jonah Wells"
+        ],
+        "genres": [
+            "Science Fiction"
+        ],
+        "releaseYear": 2022,
+        "durationMinutes": 116,
+        "contentRating": "Not Rated"
+    },
+    {
+        "mediaId": "MOVIE_003",
+        "title": "The Last Seat on Platform Nine",
+        "directors": [
+            "Clara Reed"
+        ],
+        "genres": [
+            "Mystery"
+        ],
+        "releaseYear": 2023,
+        "durationMinutes": 102,
+        "contentRating": "Not Rated"
+    },
+    {
+        "mediaId": "MOVIE_004",
+        "title": "A Letter Without a Sender",
+        "directors": [
+            "Miles Rowan"
+        ],
+        "genres": [
+            "Mystery"
+        ],
+        "releaseYear": 2021,
+        "durationMinutes": 95,
+        "contentRating": "Not Rated"
+    },
+    {
+        "mediaId": "MOVIE_005",
+        "title": "Beyond Cedar Ridge",
+        "directors": [
+            "Sofia Lane"
+        ],
+        "genres": [
+            "Adventure"
+        ],
+        "releaseYear": 2024,
+        "durationMinutes": 121,
+        "contentRating": "Not Rated"
+    },
+    {
+        "mediaId": "MOVIE_006",
+        "title": "The River That Turned East",
+        "directors": [
+            "Daniel Moss"
+        ],
+        "genres": [
+            "Adventure"
+        ],
+        "releaseYear": 2020,
+        "durationMinutes": 110,
+        "contentRating": "Not Rated"
+    }
+]

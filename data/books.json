@@ -1,1 +1,86 @@
-[]
+[
+    {
+        "mediaId": "BOOK_001",
+        "title": "The Lantern Beyond Mars",
+        "authors": [
+            "Mira Calder"
+        ],
+        "genres": [
+            "Science Fiction"
+        ],
+        "releaseYear": 2022,
+        "pageCount": 312,
+        "isbn": null,
+        "averageRating": 0.0
+    },
+    {
+        "mediaId": "BOOK_002",
+        "title": "Signal at Dawn",
+        "authors": [
+            "Owen Vale"
+        ],
+        "genres": [
+            "Science Fiction"
+        ],
+        "releaseYear": 2024,
+        "pageCount": 268,
+        "isbn": null,
+        "averageRating": 0.0
+    },
+    {
+        "mediaId": "BOOK_003",
+        "title": "The Clockmaker's Missing Key",
+        "authors": [
+            "Lena Brooks"
+        ],
+        "genres": [
+            "Mystery"
+        ],
+        "releaseYear": 2021,
+        "pageCount": 244,
+        "isbn": null,
+        "averageRating": 0.0
+    },
+    {
+        "mediaId": "BOOK_004",
+        "title": "Footprints in the Reading Room",
+        "authors": [
+            "Theo Mercer"
+        ],
+        "genres": [
+            "Mystery"
+        ],
+        "releaseYear": 2023,
+        "pageCount": 286,
+        "isbn": null,
+        "averageRating": 0.0
+    },
+    {
+        "mediaId": "BOOK_005",
+        "title": "Across the Copper Sea",
+        "authors": [
+            "Nadia Finch"
+        ],
+        "genres": [
+            "Adventure"
+        ],
+        "releaseYear": 2020,
+        "pageCount": 334,
+        "isbn": null,
+        "averageRating": 0.0
+    },
+    {
+        "mediaId": "BOOK_006",
+        "title": "The Map of Seven Bridges",
+        "authors": [
+            "Elias Hart"
+        ],
+        "genres": [
+            "Adventure"
+        ],
+        "releaseYear": 2025,
+        "pageCount": 298,
+        "isbn": null,
+        "averageRating": 0.0
+    }
+]
