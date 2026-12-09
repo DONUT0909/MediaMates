@@ -44,6 +44,7 @@ import javafx.stage.Stage;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -87,11 +88,14 @@ public class Main extends Application {
         }
 
         Parent nextRoot = nextScene.getRoot();
+        nextRoot.setFocusTraversable(true);
         nextScene.setRoot(new Group());
         currentScene.setRoot(nextRoot);
+        nextRoot.requestFocus();
     }
 
     // Welcome screen
+    // Formatting complete
     private Scene showWelcomeScene() {
         // Welcome message
         Label welcomeLabel = new Label("Welcome to MediaMates!");
@@ -128,6 +132,7 @@ public class Main extends Application {
     }
 
     // Home page
+    // Formatting complete
     private Scene showHomeScene() {
         Label hiLabel = new Label("Hi, " + username + "!");
         hiLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
@@ -172,6 +177,7 @@ public class Main extends Application {
     // --------------------------------------------------------------------------
 
     // Modify choice page - Choose between media or reviews
+    // Formatting complete
     private Scene showModifyPage() {
         Label titleLabel = new Label("Modify media and reviews");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -196,40 +202,47 @@ public class Main extends Application {
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showHomeScene()));
+        backBtn.setStyle("-fx-base: #a5cdf3;");
 
         Button mediaBtn = new Button("Media");
         mediaBtn.setFocusTraversable(false);
         mediaBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         mediaBtn.setOnAction(event -> switchScene(mediaModifyPage()));
         mediaBtn.setPrefWidth(100);
+        mediaBtn.setStyle("-fx-base: #a5cdf3;");
+
         Button reviewsBtn = new Button("Reviews");
         reviewsBtn.setFocusTraversable(false);
         reviewsBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         reviewsBtn.setOnAction(event -> switchScene(reviewModifyPage()));
         reviewsBtn.setPrefWidth(100);
+        reviewsBtn.setStyle("-fx-base: #a5cdf3;");
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #90b3d5;");
+        topRow.setPadding(new Insets(10));
 
         HBox belowTop = new HBox(descLabel, topSpacer);
-        belowTop.setStyle("-fx-background-color: #5291d0;");
+        belowTop.setStyle("-fx-background-color: #a5cdf3;");
+        belowTop.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #90b3d5;");
 
         HBox buttonRow = new HBox(20, mediaBtn, reviewsBtn);
         buttonRow.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, belowTop, askLabel,
                 buttonRow, verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d2e6f9;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -256,16 +269,20 @@ public class Main extends Application {
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #a5cdf3;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showModifyPage()));
 
         // Navigtion buttons - Add, remove, edit
         Button addBtn = new Button("Add media");
+        addBtn.setStyle("-fx-base: #a5cdf3;");
         addBtn.setFocusTraversable(false);
         Button removeBtn = new Button("Remove media");
+        removeBtn.setStyle("-fx-base: #a5cdf3;");
         removeBtn.setFocusTraversable(false);
         Button editBtn = new Button("Edit media");
+        editBtn.setStyle("-fx-base: #a5cdf3;");
         editBtn.setFocusTraversable(false);
 
         // Set same width + font
@@ -282,24 +299,26 @@ public class Main extends Application {
         editBtn.setOnAction(event -> switchScene(changeMediaPage("edit")));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #90b3d5;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #90b3d5;");
 
         VBox btnColumn = new VBox(15, addBtn, removeBtn, editBtn);
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d2e6f9;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -326,16 +345,20 @@ public class Main extends Application {
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #a5cdf3;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(mediaModifyPage()));
 
         // Navigation buttons
         Button bookBtn = new Button("Book");
+        bookBtn.setStyle("-fx-base: #a5cdf3;");
         bookBtn.setFocusTraversable(false);
         Button songBtn = new Button("Song");
+        songBtn.setStyle("-fx-base: #a5cdf3;");
         songBtn.setFocusTraversable(false);
         Button movieBtn = new Button("Movie");
+        movieBtn.setStyle("-fx-base: #a5cdf3;");
         movieBtn.setFocusTraversable(false);
 
         // Set same width + font
@@ -383,24 +406,26 @@ public class Main extends Application {
         }
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #90b3d5;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #90b3d5;");
 
         VBox btnColumn = new VBox(15, bookBtn, songBtn, movieBtn);
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d2e6f9;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -409,6 +434,7 @@ public class Main extends Application {
     }
 
     // Review modify page - Choose an add, remove, or edit operation
+    // Formatting complete
     private Scene reviewModifyPage() {
         Label titleLabel = new Label("Add, remove, and edit reviews");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -428,16 +454,20 @@ public class Main extends Application {
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #adadeb;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showModifyPage()));
 
         // Navigtion buttons - Add, remove, edit
         Button addBtn = new Button("Add review");
+        addBtn.setStyle("-fx-base: #adadeb;");
         addBtn.setFocusTraversable(false);
         Button removeBtn = new Button("Remove review");
+        removeBtn.setStyle("-fx-base: #adadeb;");
         removeBtn.setFocusTraversable(false);
         Button editBtn = new Button("Edit review");
+        editBtn.setStyle("-fx-base: #adadeb;");
         editBtn.setFocusTraversable(false);
 
         // Set same width + font
@@ -453,24 +483,26 @@ public class Main extends Application {
         editBtn.setOnAction(event -> switchScene(reviewListPage("edit")));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #8585e0;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #8585e0;");
 
         VBox btnColumn = new VBox(15, addBtn, removeBtn, editBtn);
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, askLabel, btnColumn,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d6d6f5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -519,27 +551,35 @@ public class Main extends Application {
             }
         });
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #adadeb;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(reviewModifyPage()));
+
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
-        HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+
         Region verticalSpacer = new Region();
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
         Region bottomSpacer = new Region();
         HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #8585e0;");
+        topRow.setPadding(new Insets(10));
+
         HBox bottomRow = new HBox(backBtn, bottomSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #8585e0;");
 
         VBox root = new VBox(15, topRow, askLabel, infoLabel, searchField,
                 listView, verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d6d6f5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -557,12 +597,16 @@ public class Main extends Application {
                 "Double-click on a review to " + operation + " it.");
         infoLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
 
+        List<Review> reviews = reviewController.getAllReviews();
+        reviews = reviews.stream()
+                .filter(review -> review.getUsername().equals(username))
+                .toList();
         ObservableList<Review> reviewList = FXCollections.observableArrayList(
-                reviewController.getAllReviews());
+                reviews);
         FilteredList<Review> filteredList = new FilteredList<>(reviewList, review -> true);
         TextField searchField = new TextField();
         searchField.setFocusTraversable(false);
-        searchField.setPromptText("Search by media, user, or comment...");
+        searchField.setPromptText("Search by media or comment...");
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             String query = newValue == null
                     ? ""
@@ -572,6 +616,8 @@ public class Main extends Application {
 
         ListView<Review> listView = new ListView<>(filteredList);
         listView.setPrefHeight(300);
+        listView.setPlaceholder(
+                new Label("You have not made any reviews yet."));
         listView.setCellFactory(param -> new ListCell<>() {
             @Override
             protected void updateItem(Review review, boolean empty) {
@@ -604,27 +650,35 @@ public class Main extends Application {
         });
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #adadeb;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(reviewModifyPage()));
+
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
-        HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+
         Region verticalSpacer = new Region();
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
+
         Region bottomSpacer = new Region();
         HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+
+        HBox topRow = new HBox(titleLabel, topSpacer);
+        topRow.setStyle("-fx-background-color: #8585e0;");
+        topRow.setPadding(new Insets(10));
+
         HBox bottomRow = new HBox(backBtn, bottomSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #8585e0;");
 
         VBox root = new VBox(15, topRow, askLabel, infoLabel, searchField,
                 listView, verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d6d6f5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -635,6 +689,7 @@ public class Main extends Application {
         TextField ratingField = new TextField();
         ratingField.setFocusTraversable(false);
         ratingField.setPromptText("Rating (1-5)");
+
         TextArea commentArea = new TextArea();
         commentArea.setFocusTraversable(false);
         commentArea.setPromptText("Comment");
@@ -642,6 +697,7 @@ public class Main extends Application {
         commentArea.setPrefRowCount(5);
 
         Button submitBtn = new Button("Submit");
+        submitBtn.setStyle("-fx-base: #adadeb;");
         submitBtn.setFocusTraversable(false);
         submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         submitBtn.setOnAction(event -> {
@@ -667,7 +723,7 @@ public class Main extends Application {
         });
 
         VBox inputBox = new VBox(10, ratingField, commentArea, submitBtn);
-        return mediaFormScene(
+        return reviewFormScene(
                 "Add a review",
                 "Review: " + media.getTitle(),
                 inputBox,
@@ -686,6 +742,7 @@ public class Main extends Application {
         commentArea.setPrefRowCount(5);
 
         Button submitBtn = new Button("Submit");
+        submitBtn.setStyle("-fx-base: #adadeb;");
         submitBtn.setFocusTraversable(false);
         submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         submitBtn.setOnAction(event -> {
@@ -713,7 +770,7 @@ public class Main extends Application {
         });
 
         VBox inputBox = new VBox(10, ratingField, commentArea, submitBtn);
-        return mediaFormScene(
+        return reviewFormScene(
                 "Edit a review",
                 "Review: " + reviewMediaTitle(review),
                 inputBox,
@@ -759,14 +816,16 @@ public class Main extends Application {
         VBox.setVgrow(verticalSpacer, Priority.ALWAYS);
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #a5cdf3;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #90b3d5;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #90b3d5;");
 
         // To add media
         if (act.equals("add")) {
@@ -793,6 +852,7 @@ public class Main extends Application {
                 isbnField.setPromptText("ISBN");
 
                 Button submitBtn = new Button("Submit");
+                submitBtn.setStyle("-fx-base: #a5cdf3;");
                 submitBtn.setFocusTraversable(false);
                 submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
                 submitBtn.setOnAction(event -> {
@@ -872,6 +932,7 @@ public class Main extends Application {
                 genresField.setPromptText("Genres (comma-separated)");
 
                 Button submitBtn = new Button("Submit");
+                submitBtn.setStyle("-fx-base: #a5cdf3;");
                 submitBtn.setFocusTraversable(false);
                 submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
                 submitBtn.setOnAction(event -> {
@@ -935,6 +996,7 @@ public class Main extends Application {
                 contentRatingField.setPromptText("Content rating");
 
                 Button submitBtn = new Button("Submit");
+                submitBtn.setStyle("-fx-base: #a5cdf3;");
                 submitBtn.setFocusTraversable(false);
                 submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
                 submitBtn.setOnAction(event -> {
@@ -1083,12 +1145,13 @@ public class Main extends Application {
                 searchAndList.setAlignment(Pos.CENTER);
                 VBox root = new VBox(15, topRow, askLabel, infoLabel,
                         searchAndList, verticalSpacer, bottomRow);
-                root.setStyle("-fx-background-color: #b7e2f6;");
+                root.setStyle("-fx-background-color: #d2e6f9;");
                 root.setAlignment(Pos.CENTER);
                 root.setPadding(new Insets(25));
 
-                root.setOnKeyPressed(event -> {
+                root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                     if (event.getCode() == KeyCode.ESCAPE) {
+                        event.consume();
                         backBtn.fire();
                     }
                 });
@@ -1171,12 +1234,13 @@ public class Main extends Application {
                 searchAndList.setAlignment(Pos.CENTER);
                 VBox root = new VBox(15, topRow, askLabel, infoLabel,
                         searchAndList, verticalSpacer, bottomRow);
-                root.setStyle("-fx-background-color: #b7e2f6;");
+                root.setStyle("-fx-background-color: #d2e6f9;");
                 root.setAlignment(Pos.CENTER);
                 root.setPadding(new Insets(25));
 
-                root.setOnKeyPressed(event -> {
+                root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                     if (event.getCode() == KeyCode.ESCAPE) {
+                        event.consume();
                         backBtn.fire();
                     }
                 });
@@ -1259,12 +1323,13 @@ public class Main extends Application {
                 searchAndList.setAlignment(Pos.CENTER);
                 VBox root = new VBox(15, topRow, askLabel, infoLabel,
                         searchAndList, verticalSpacer, bottomRow);
-                root.setStyle("-fx-background-color: #b7e2f6;");
+                root.setStyle("-fx-background-color: #d2e6f9;");
                 root.setAlignment(Pos.CENTER);
                 root.setPadding(new Insets(25));
 
-                root.setOnKeyPressed(event -> {
+                root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                     if (event.getCode() == KeyCode.ESCAPE) {
+                        event.consume();
                         backBtn.fire();
                     }
                 });
@@ -1352,6 +1417,7 @@ public class Main extends Application {
                             isbnField.setText(selectedMedia.getIsbn());
 
                             Button submitBtn = new Button("Submit");
+                            submitBtn.setStyle("-fx-base: #a5cdf3;");
                             submitBtn.setFocusTraversable(false);
                             submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
                             submitBtn.setOnAction(e -> {
@@ -1443,11 +1509,12 @@ public class Main extends Application {
                 });
                 VBox root = new VBox(15, topRow, askLabel, infoLabel,
                         searchField, listView, verticalSpacer, bottomRow);
-                root.setStyle("-fx-background-color: #b7e2f6;");
+                root.setStyle("-fx-background-color: #d2e6f9;");
                 root.setAlignment(Pos.CENTER);
                 root.setPadding(new Insets(25));
-                root.setOnKeyPressed(event -> {
+                root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                     if (event.getCode() == KeyCode.ESCAPE) {
+                        event.consume();
                         backBtn.fire();
                     }
                 });
@@ -1463,14 +1530,15 @@ public class Main extends Application {
 
         VBox root = new VBox(15, topRow, askLabel,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d2e6f9;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -1497,7 +1565,8 @@ public class Main extends Application {
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #90b3d5;");
+        topRow.setPadding(new Insets(10));
 
         ObservableList<Media> mediaList = FXCollections.observableArrayList(
                 mediaManager.getMediaByType(mediaType));
@@ -1538,6 +1607,7 @@ public class Main extends Application {
         });
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: #a5cdf3;");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(changeMediaPage("edit")));
@@ -1546,15 +1616,16 @@ public class Main extends Application {
         Region bottomSpacer = new Region();
         HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
         HBox bottomRow = new HBox(backBtn, bottomSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #90b3d5;");
 
         VBox root = new VBox(15, topRow, askLabel, infoLabel,
                 searchField, listView, verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #d2e6f9;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -1574,6 +1645,7 @@ public class Main extends Application {
         genresField.setPromptText("Genres (comma-separated)");
 
         Button submitBtn = new Button("Submit");
+        submitBtn.setStyle("-fx-base: #a5cdf3;");
         submitBtn.setFocusTraversable(false);
         submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         submitBtn.setOnAction(event -> {
@@ -1651,6 +1723,7 @@ public class Main extends Application {
         contentRatingField.setPromptText("Content rating");
 
         Button submitBtn = new Button("Submit");
+        submitBtn.setStyle("-fx-base: #a5cdf3;");
         submitBtn.setFocusTraversable(false);
         submitBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         submitBtn.setOnAction(event -> {
@@ -1704,6 +1777,26 @@ public class Main extends Application {
 
     private Scene mediaFormScene(
             String title, String prompt, VBox inputBox, Runnable backAction) {
+        return createFormScene(
+                title, prompt, inputBox, backAction,
+                "#90b3d5", "#d2e6f9", "#a5cdf3");
+    }
+
+    private Scene reviewFormScene(
+            String title, String prompt, VBox inputBox, Runnable backAction) {
+        return createFormScene(
+                title, prompt, inputBox, backAction,
+                "#8585e0", "#d6d6f5", "#adadeb");
+    }
+
+    private Scene createFormScene(
+            String title,
+            String prompt,
+            VBox inputBox,
+            Runnable backAction,
+            String rowColor,
+            String backgroundColor,
+            String buttonColor) {
         Label titleLabel = new Label(title);
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
         Label promptLabel = new Label(prompt);
@@ -1711,9 +1804,11 @@ public class Main extends Application {
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: " + rowColor + ";");
+        topRow.setPadding(new Insets(10));
 
         Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-base: " + buttonColor + ";");
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> backAction.run());
@@ -1722,15 +1817,16 @@ public class Main extends Application {
         Region bottomSpacer = new Region();
         HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
         HBox bottomRow = new HBox(backBtn, bottomSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: " + rowColor + ";");
 
         VBox root = new VBox(15, topRow, promptLabel, inputBox,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: " + backgroundColor + ";");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -1763,6 +1859,7 @@ public class Main extends Application {
     // --------------------------------------------------------------------------
 
     // View page - Contains print, search, sort
+    // Formatting complete
     private Scene showViewPage() {
         Label titleLabel = new Label("View media and reviews");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -1785,9 +1882,10 @@ public class Main extends Application {
         Button backBtn = new Button("Back to home");
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showHomeScene()));
+        backBtn.setFocusTraversable(false);
+        backBtn.setStyle("-fx-base: #eeddaa;");
 
         // Navigtion buttons - View all, search, sort
-        backBtn.setFocusTraversable(false);
         Button viewBtn = new Button("View all media and reviews");
         viewBtn.setFocusTraversable(false);
         Button searchBtn = new Button("Search for media");
@@ -1798,10 +1896,13 @@ public class Main extends Application {
         // Set same width + font
         viewBtn.setPrefWidth(400);
         viewBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        viewBtn.setStyle("-fx-base: #eeddaa;");
         searchBtn.setPrefWidth(400);
         searchBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        searchBtn.setStyle("-fx-base: #eeddaa;");
         sortBtn.setPrefWidth(400);
         sortBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        sortBtn.setStyle("-fx-base: #eeddaa;");
 
         // Connect buttons to sub-screens
         viewBtn.setOnAction(event -> switchScene(viewAllPage()));
@@ -1809,27 +1910,30 @@ public class Main extends Application {
         sortBtn.setOnAction(event -> switchScene(sortPage()));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #ecde78;");
+        topRow.setStyle("-fx-background-color: #e6cc7f;");
+        topRow.setPadding(new Insets(10));
 
         HBox belowTop = new HBox(descLabel, topSpacer);
-        belowTop.setStyle("-fx-background-color: #d0b952;");
+        belowTop.setStyle("-fx-background-color: #eeddaa;");
+        belowTop.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+        bottomRow.setStyle("-fx-background-color: #e6cc7f;");
 
         VBox btnColumn = new VBox(15, viewBtn, searchBtn, sortBtn);
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, belowTop, askLabel, btnColumn,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setStyle("-fx-background-color: #f7eed5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -1837,6 +1941,7 @@ public class Main extends Application {
         return new Scene(root, 800, 600);
     }
 
+    // Formatting complete
     private Scene viewAllPage() {
         Label titleLabel = new Label("View all media and reviews");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -1886,21 +1991,24 @@ public class Main extends Application {
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showViewPage()));
+        backBtn.setStyle("-fx-base: #eeddaa;");
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #ecde78;");
+        topRow.setStyle("-fx-background-color: #e6cc7f;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+        bottomRow.setStyle("-fx-background-color: #e6cc7f;");
 
         VBox root = new VBox(15, topRow, infoLabel, listView,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setStyle("-fx-background-color: #f7eed5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -1989,6 +2097,7 @@ public class Main extends Application {
     }
 
     // Search page - Contains search features
+    // Formatting complete
     private Scene searchPage() {
         Label titleLabel = new Label("Search for media");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -2055,21 +2164,24 @@ public class Main extends Application {
         backBtn.setFocusTraversable(false);
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showViewPage()));
+        backBtn.setStyle("-fx-base: #eeddaa;");
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #ecde78;");
+        topRow.setStyle("-fx-background-color: #e6cc7f;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+        bottomRow.setStyle("-fx-background-color: #e6cc7f;");
 
         VBox root = new VBox(15, topRow, infoLabel, searchField, listView,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setStyle("-fx-background-color: #f7eed5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -2078,6 +2190,7 @@ public class Main extends Application {
     }
 
     // Sort page - Contains sort features
+    // Formatting complete
     // FIXME - This doesn't do anything right now because there is no sort method
     private Scene sortPage() {
         Label titleLabel = new Label("Sort media by parameter");
@@ -2099,9 +2212,10 @@ public class Main extends Application {
         Button backBtn = new Button("Back");
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showViewPage()));
+        backBtn.setFocusTraversable(false);
+        backBtn.setStyle("-fx-base: #eeddaa;");
 
         Button titleBtn = new Button("Sort by title");
-        backBtn.setFocusTraversable(false);
         titleBtn.setFocusTraversable(false);
         Button typeBtn = new Button("Sort by type");
         typeBtn.setFocusTraversable(false);
@@ -2111,28 +2225,35 @@ public class Main extends Application {
         // Set same width + font
         titleBtn.setPrefWidth(400);
         titleBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        titleBtn.setStyle("-fx-base: #eeddaa;");
         typeBtn.setPrefWidth(400);
         typeBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        typeBtn.setStyle("-fx-base: #eeddaa;");
         ratingBtn.setPrefWidth(400);
         ratingBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        ratingBtn.setStyle("-fx-base: #eeddaa;");
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #ecde78;");
-
-        HBox belowTop = new HBox(askLabel, topSpacer);
-        belowTop.setStyle("-fx-background-color: #d0b952;");
+        topRow.setStyle("-fx-background-color: #e6cc7f;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #e0ec78;");
+        bottomRow.setStyle("-fx-background-color: #e6cc7f;");
 
-        VBox root = new VBox(15, topRow, titleBtn, typeBtn, ratingBtn,
+        VBox btnColumn = new VBox(15, titleBtn, typeBtn, ratingBtn);
+        btnColumn.setAlignment(Pos.CENTER);
+
+        VBox root = new VBox(15, topRow, askLabel, btnColumn,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #dbd2b2;");
+        root.setStyle("-fx-background-color: #f7eed5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        root.setOnKeyPressed(event -> {
+        VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
+
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -2143,6 +2264,7 @@ public class Main extends Application {
     // --------------------------------------------------------------------------
 
     // Recomendations page - Contains recomendation features
+    // Formatting complete
     private Scene showRecPage() {
         Label titleLabel = new Label("Get recommendations");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -2165,9 +2287,10 @@ public class Main extends Application {
         Button backBtn = new Button("Back to home");
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showHomeScene()));
+        backBtn.setFocusTraversable(false);
+        backBtn.setStyle("-fx-base: #eeaaaa;");
 
         Button bookBtn = new Button("A book recommendation");
-        backBtn.setFocusTraversable(false);
         bookBtn.setFocusTraversable(false);
         Button songBtn = new Button("A song recommendation");
         songBtn.setFocusTraversable(false);
@@ -2177,10 +2300,13 @@ public class Main extends Application {
         // Set same width + font
         bookBtn.setPrefWidth(400);
         bookBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        bookBtn.setStyle("-fx-base: #eeaaaa;");
         songBtn.setPrefWidth(400);
         songBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        songBtn.setStyle("-fx-base: #eeaaaa;");
         movieBtn.setPrefWidth(400);
         movieBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        movieBtn.setStyle("-fx-base: #eeaaaa;");
 
         // Connect each category to its recommendations.
         bookBtn.setOnAction(event -> switchScene(getRecPage(MediaType.BOOK)));
@@ -2188,27 +2314,30 @@ public class Main extends Application {
         movieBtn.setOnAction(event -> switchScene(getRecPage(MediaType.MOVIE)));
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #f07c7c;");
+        topRow.setStyle("-fx-background-color: #e67f7f;");
+        topRow.setPadding(new Insets(10));
 
         HBox belowTop = new HBox(descLabel, topSpacer);
-        belowTop.setStyle("-fx-background-color: #d05252;");
+        belowTop.setStyle("-fx-background-color: #eeaaaa;");
+        belowTop.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #ee708b;");
+        bottomRow.setStyle("-fx-background-color: #e67f7f;");
 
         VBox btnColumn = new VBox(15, bookBtn, songBtn, movieBtn);
         btnColumn.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(15, topRow, belowTop, askLabel, btnColumn,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #f4cdda;");
+        root.setStyle("-fx-background-color: #f7d5d5;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
         VBox.setMargin(askLabel, new Insets(85, 0, 0, 0));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
@@ -2216,6 +2345,7 @@ public class Main extends Application {
         return new Scene(root, 800, 600);
     }// end showRecPage
 
+    // Formatting completed
     private Scene getRecPage(MediaType mediaType) {
         String mediaName = switch (mediaType) {
             case BOOK -> "book";
@@ -2233,8 +2363,8 @@ public class Main extends Application {
         ArrayList<Media> recommendations = recommendationEngine.recommendMedia(
                 mediaManager, reviewManager, username, mediaType);
         Label emptyLabel = new Label(
-                "No recommendations are available yet. Add reviews for this "
-                        + mediaType + " or try another category.");
+                "No recommendations are available yet. Add reviews for this media type: "
+                        + mediaType + ", or try another category.");
         emptyLabel.setWrapText(true);
         ListView<Media> listView = new ListView<>(
                 FXCollections.observableArrayList(recommendations));
@@ -2282,23 +2412,25 @@ public class Main extends Application {
         Button backBtn = new Button("Back");
         backBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         backBtn.setOnAction(event -> switchScene(showRecPage()));
-
         backBtn.setFocusTraversable(false);
+        backBtn.setStyle("-fx-base: #eeaacc;");
 
         HBox topRow = new HBox(titleLabel, topSpacer);
-        topRow.setStyle("-fx-background-color: #78b2ec;");
+        topRow.setStyle("-fx-background-color: #e67fb3;");
+        topRow.setPadding(new Insets(10));
 
         HBox bottomRow = new HBox(backBtn, verticalSpacer);
-        bottomRow.setStyle("-fx-background-color: #8078ec;");
+        bottomRow.setStyle("-fx-background-color: #e67fb3;");
 
         VBox root = new VBox(15, topRow, askLabel, listView,
                 verticalSpacer, bottomRow);
-        root.setStyle("-fx-background-color: #b7e2f6;");
+        root.setStyle("-fx-background-color: #f7d5e6;");
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
-        root.setOnKeyPressed(event -> {
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
                 backBtn.fire();
             }
         });
