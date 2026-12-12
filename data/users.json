@@ -1,1 +1,16 @@
-[]
+[ {
+  "username" : "x",
+  "favorites" : [ ],
+  "collections" : [ ]
+}, {
+  "username" : "Xandra",
+  "favorites" : [ ],
+  "collections" : [ {
+    "name" : "Xandra's Favs",
+    "mediaIds" : [ "SONG_84513656-f54d-47f3-a28d-153f1d0e7a4d", "SONG_f6e975b7-25ea-4c8a-977c-7be39106d358" ]
+  } ]
+}, {
+  "username" : "Xandr",
+  "favorites" : [ ],
+  "collections" : [ ]
+} ]

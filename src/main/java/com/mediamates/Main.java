@@ -10,6 +10,8 @@
 package com.mediamates;
 
 import manager.ReviewManager;
+import manager.UserManager;
+import model.MediaCollection;
 import model.MediaType;
 import recommendation.RecommendationEngine;
 import model.Book;
@@ -68,7 +70,6 @@ public class Main extends Application {
         // Starts the JavaFX application.
         launch(args);
     }
-
     // Xandra Quevedo + Copilot for assistance with GUI functionality
     // GUI code
     @Override
@@ -117,10 +118,25 @@ public class Main extends Application {
         continueButton.setDefaultButton(true);
         continueButton.setOnAction(event -> {
             String input = nameInput.getText().trim();
-            if (!input.isEmpty()) {
+            if (input.isEmpty()) {
+                Alert alert = new Alert(AlertType.WARNING);
+                alert.setTitle("Username required");
+                alert.setHeaderText(null);
+                alert.setContentText("Enter a username to continue.");
+                alert.showAndWait();
+                return;
+            }
+
+            try {
+                UserManager.getInstance().getOrCreateUser(input);
                 this.username = input;
-                // Transition to home page
                 switchScene(showHomeScene());
+            } catch (IllegalStateException e) {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Unable to save profile");
+                alert.setHeaderText("Your user profile could not be saved.");
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
             }
         });
 
@@ -148,6 +164,8 @@ public class Main extends Application {
         viewBtn.setFocusTraversable(false);
         Button recBtn = new Button("Get recommendations");
         recBtn.setFocusTraversable(false);
+        Button collectBtn = new Button("Make collections");
+        collectBtn.setFocusTraversable(false);
 
         // Set same width + font
         changeBtn.setPrefWidth(400);
@@ -156,13 +174,17 @@ public class Main extends Application {
         viewBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         recBtn.setPrefWidth(400);
         recBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        collectBtn.setPrefWidth(400);
+        collectBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
 
         // Connect buttons to sub-screens
         changeBtn.setOnAction(event -> switchScene(showModifyPage()));
         viewBtn.setOnAction(event -> switchScene(showViewPage()));
         recBtn.setOnAction(event -> switchScene(showRecPage()));
+        collectBtn.setOnAction(event -> switchScene(showCollectPage()));
 
-        VBox root = new VBox(10, hiLabel, askLabel, changeBtn, viewBtn, recBtn);
+        VBox root = new VBox(10, hiLabel, askLabel, changeBtn, viewBtn,
+            recBtn, collectBtn);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(25));
 
@@ -171,6 +193,8 @@ public class Main extends Application {
         VBox.setMargin(changeBtn, new Insets(0, 0, 10, 0));
         VBox.setMargin(viewBtn, new Insets(0, 0, 10, 0));
         VBox.setMargin(recBtn, new Insets(0, 0, 10, 0));
+        VBox.setMargin(collectBtn, new Insets(0, 0, 10, 0));
+
 
         return new Scene(root, 800, 600);
     }
@@ -540,7 +564,7 @@ public class Main extends Application {
                 super.updateItem(media, empty);
                 setText(empty || media == null
                         ? null
-                        : media.getTitle() + " (" + media.getType() + ")");
+                        : formatMediaListItem(media));
             }
         });
         listView.setOnMouseClicked(event -> {
@@ -1112,7 +1136,7 @@ public class Main extends Application {
                         if (empty || media == null) {
                             setText(null);
                         } else {
-                            setText(media.getTitle() + " (" + media.getType() + ")");
+                            setText(formatMediaListItem(media));
                         }
                     }
                 });
@@ -1201,7 +1225,7 @@ public class Main extends Application {
                         if (empty || media == null) {
                             setText(null);
                         } else {
-                            setText(media.getTitle() + " (" + media.getType() + ")");
+                            setText(formatMediaListItem(media));
                         }
                     }
                 });
@@ -1290,7 +1314,7 @@ public class Main extends Application {
                         if (empty || media == null) {
                             setText(null);
                         } else {
-                            setText(media.getTitle() + " (" + media.getType() + ")");
+                            setText(formatMediaListItem(media));
                         }
                     }
                 });
@@ -1382,7 +1406,7 @@ public class Main extends Application {
                         if (empty || media == null) {
                             setText(null);
                         } else {
-                            setText(media.getTitle() + " (" + media.getType() + ")");
+                            setText(formatMediaListItem(media));
                         }
                     }
                 });
@@ -1591,7 +1615,7 @@ public class Main extends Application {
                 super.updateItem(media, empty);
                 setText(empty || media == null
                         ? null
-                        : media.getTitle() + " (" + media.getType() + ")");
+                        : formatMediaListItem(media));
             }
         });
         listView.setOnMouseClicked(event -> {
@@ -1960,7 +1984,7 @@ public class Main extends Application {
                 if (empty || media == null) {
                     setText(null);
                 } else {
-                    setText(media.getTitle() + " (" + media.getType() + ")");
+                    setText(formatMediaListItem(media));
                 }
             }
         });
@@ -2017,6 +2041,31 @@ public class Main extends Application {
         return new Scene(root, 800, 600);
     }
 
+    private String formatMediaTitleAndCreator(Media media) {
+        return media.getTitle() + " - " + getMediaCreators(media);
+    }
+
+    private String formatMediaListItem(Media media) {
+        return formatMediaTitleAndCreator(media)
+                + " (" + media.getType() + ")";
+    }
+
+    private String getMediaCreators(Media media) {
+        if (media instanceof Book book) {
+            return String.join(", ", book.getAuthors());
+        }
+        if (media instanceof Movie movie) {
+            return String.join(", ", movie.getDirectors());
+        }
+        if (media instanceof Song song) {
+            return String.join(", ", song.getArtists());
+        }
+
+        throw new IllegalArgumentException(
+                "Unsupported media type: " + media.getClass().getName());
+    }
+
+    // Media details page
     private void showMediaDetails(Media media, boolean includeReviews) {
         StringBuilder details = new StringBuilder();
         appendMediaDetail(details, "Title", media.getTitle());
@@ -2137,7 +2186,7 @@ public class Main extends Application {
                 if (empty || media == null) {
                     setText(null);
                 } else {
-                    setText(media.getTitle() + " (" + media.getType() + ")");
+                    setText(formatMediaListItem(media));
                 }
             }
         });
@@ -2365,6 +2414,7 @@ public class Main extends Application {
 
     // Formatting completed
     private Scene getRecPage(MediaType mediaType) {
+
         String mediaName = switch (mediaType) {
             case BOOK -> "book";
             case SONG -> "song";
@@ -2398,7 +2448,7 @@ public class Main extends Application {
                     return;
                 }
 
-                Label nameLabel = new Label(media.getTitle());
+                Label nameLabel = new Label(formatMediaTitleAndCreator(media));
                 nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 18));
                 Label detailsLabel = new Label(
                         media.getType() + " | Genres: "
@@ -2455,4 +2505,224 @@ public class Main extends Application {
 
         return new Scene(root, 800, 600);
     }// end getRecPage
+
+    // --------------------------------------------------------------------------
+
+    private Scene showCollectPage() {
+        Label titleLabel = new Label("Your collections");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 40));
+
+        Label promptLabel = new Label("Create a collection to organize media.");
+        promptLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 20));
+
+        TextField nameInput = new TextField();
+        nameInput.setPromptText("Collection name");
+        nameInput.setMaxWidth(360);
+
+        ListView<MediaCollection> collectionList = new ListView<>();
+        collectionList.setPlaceholder(new Label("You have no collections yet."));
+        collectionList.setPrefHeight(250);
+        collectionList.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(MediaCollection collection, boolean empty) {
+                super.updateItem(collection, empty);
+                setText(empty || collection == null
+                        ? null
+                        : collection.getName());
+            }
+        });
+        collectionList.setOnMouseClicked(event -> {
+            if (event.getClickCount() != 2) {
+                return;
+            }
+
+            MediaCollection selectedCollection = collectionList
+                    .getSelectionModel().getSelectedItem();
+            if (selectedCollection == null) {
+                return;
+            }
+
+            ListView<Media> collectionMediaList = new ListView<>(
+                    FXCollections.observableArrayList(
+                            UserManager.getInstance().getCollectionMedia(
+                                    username, selectedCollection.getName())));
+            collectionMediaList.setPlaceholder(
+                    new Label("This collection is empty."));
+            collectionMediaList.setPrefSize(400, 280);
+            collectionMediaList.setCellFactory(list -> new ListCell<>() {
+                @Override
+                protected void updateItem(Media media, boolean empty) {
+                    super.updateItem(media, empty);
+                    setText(empty || media == null
+                            ? null
+                            : formatMediaListItem(media));
+                }
+            });
+
+            Alert alert = new Alert(AlertType.INFORMATION);
+            alert.setTitle("Collection contents");
+            alert.setHeaderText(selectedCollection.getName());
+            alert.getDialogPane().setContent(collectionMediaList);
+            alert.showAndWait();
+        });
+        collectionList.setItems(FXCollections.observableArrayList(
+                UserManager.getInstance().getCollections(username)));
+        collectionList.getSelectionModel().selectFirst();
+
+        Button createButton = new Button("Create collection");
+        createButton.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        createButton.setOnAction(event -> {
+            String name = nameInput.getText().trim();
+            if (name.isEmpty()) {
+                Alert alert = new Alert(AlertType.WARNING);
+                alert.setTitle("Collection name required");
+                alert.setHeaderText(null);
+                alert.setContentText("Enter a name for your collection.");
+                alert.showAndWait();
+                return;
+            }
+
+            try {
+                boolean created = UserManager.getInstance()
+                        .createCollection(username, name);
+                if (!created) {
+                    Alert alert = new Alert(AlertType.WARNING);
+                    alert.setTitle("Collection already exists");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "Choose a different name for your collection.");
+                    alert.showAndWait();
+                    return;
+                }
+
+                collectionList.setItems(FXCollections.observableArrayList(
+                        UserManager.getInstance().getCollections(username)));
+                collectionList.getSelectionModel()
+                        .select(collectionList.getItems().size() - 1);
+                nameInput.clear();
+            } catch (IllegalArgumentException e) {
+                Alert alert = new Alert(AlertType.WARNING);
+                alert.setTitle("Invalid collection name");
+                alert.setHeaderText(null);
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            } catch (IllegalStateException e) {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Unable to save collection");
+                alert.setHeaderText("Your collection could not be saved.");
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            }
+        });
+        nameInput.setOnAction(event -> createButton.fire());
+
+        HBox createRow = new HBox(10, nameInput, createButton);
+        createRow.setAlignment(Pos.CENTER);
+
+        Label collectionsLabel = new Label("Select a collection");
+        ObservableList<Media> catalogMedia = FXCollections.observableArrayList(
+                mediaManager.getMediaList());
+        FilteredList<Media> filteredMedia = new FilteredList<>(
+                catalogMedia, media -> true);
+        TextField mediaSearchField = new TextField();
+        mediaSearchField.setFocusTraversable(false);
+        mediaSearchField.setPromptText("Search media by title...");
+
+        ListView<Media> mediaList = new ListView<>(filteredMedia);
+        mediaList.setPlaceholder(new Label("No matching media found."));
+        mediaList.setPrefHeight(210);
+        mediaList.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(Media media, boolean empty) {
+                super.updateItem(media, empty);
+                setText(empty || media == null
+                        ? null
+                        : formatMediaListItem(media));
+            }
+        });
+        mediaSearchField.textProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    String query = newValue == null
+                            ? ""
+                            : newValue.trim().toLowerCase();
+                    filteredMedia.setPredicate(media -> media.getTitle()
+                            .toLowerCase().contains(query));
+                    mediaList.getSelectionModel().clearSelection();
+                });
+
+        Label mediaLabel = new Label("Select media to add");
+        VBox collectionsPane = new VBox(6, collectionsLabel, collectionList);
+        VBox mediaPane = new VBox(6, mediaLabel, mediaSearchField, mediaList);
+        HBox selectionRow = new HBox(12, collectionsPane, mediaPane);
+        HBox.setHgrow(mediaPane, Priority.ALWAYS);
+
+        Label addStatusLabel = new Label();
+        Button addMediaButton = new Button("Add selected media");
+        addMediaButton.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        addMediaButton.setOnAction(event -> {
+            MediaCollection selectedCollection = collectionList
+                    .getSelectionModel().getSelectedItem();
+            Media selectedMedia = mediaList.getSelectionModel()
+                    .getSelectedItem();
+            if (selectedCollection == null || selectedMedia == null) {
+                Alert alert = new Alert(AlertType.WARNING);
+                alert.setTitle("Select collection and media");
+                alert.setHeaderText(null);
+                alert.setContentText(
+                        "Choose a collection and a media item to continue.");
+                alert.showAndWait();
+                return;
+            }
+
+            try {
+                boolean added = UserManager.getInstance().addToCollection(
+                        username,
+                        selectedCollection.getName(),
+                        selectedMedia.getMediaId());
+                if (!added) {
+                    Alert alert = new Alert(AlertType.INFORMATION);
+                    alert.setTitle("Media already in collection");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "That media item is already in this collection.");
+                    alert.showAndWait();
+                    return;
+                }
+
+                addStatusLabel.setText("Added \"" + selectedMedia.getTitle()
+                        + "\" to \"" + selectedCollection.getName() + "\".");
+            } catch (IllegalArgumentException e) {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Unable to add media");
+                alert.setHeaderText("The selected media could not be added.");
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            } catch (IllegalStateException e) {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Unable to save collection");
+                alert.setHeaderText("Your collection could not be saved.");
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            }
+        });
+
+        Button backButton = new Button("Back to home");
+        backButton.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        backButton.setOnAction(event -> switchScene(showHomeScene()));
+
+        VBox root = new VBox(10, titleLabel, promptLabel, createRow,
+                selectionRow, addMediaButton, addStatusLabel, backButton);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(25));
+
+        root.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                event.consume();
+                backButton.fire();
+            }
+        });
+
+        return new Scene(root, 800, 600);
+    }
+
 }

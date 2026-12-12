@@ -94,6 +94,9 @@ Returns the user's preferred eligible genre.
 | `userManager.getOrCreateUser(username)` | Loads or creates a persistent user profile. |
 
 Use the username entered through the GUI. No password is required.
+When the user continues from the welcome screen, the GUI calls
+`getOrCreateUser(username)`, saving a new profile to `data/users.json` or
+loading the existing profile.
 
 ## 7. Favorites
 

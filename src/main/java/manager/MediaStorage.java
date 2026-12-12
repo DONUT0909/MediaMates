@@ -102,8 +102,13 @@ public class MediaStorage {
                     instance.songsChangesFile, type);
 
             // Combine original songs with saved changes
-            List<Song> mergedSongs = instance.mergeCatalog(
-                    originalSongs, savedChanges);
+            List<Song> mergedSongs = instance.filterDuplicateSongs(
+                    instance.mergeCatalog(originalSongs, savedChanges));
+            Set<String> loadedSongIds = new HashSet<>();
+            for (Song song : mergedSongs) {
+                loadedSongIds.add(song.getMediaId());
+            }
+            savedChanges.keySet().retainAll(loadedSongIds);
 
             // Build the HashMap index
             Map<String, Song> index = new HashMap<>();
@@ -975,6 +980,36 @@ public class MediaStorage {
         }
 
         return mergedCatalog;
+    }
+
+    // Keeps the first entry for each song identity and album combination.
+    private List<Song> filterDuplicateSongs(List<Song> catalog) {
+        List<Song> uniqueSongs = new ArrayList<>(catalog.size());
+        Map<List<String>, List<Song>> songsByIdentity = new HashMap<>();
+        int duplicateCount = 0;
+
+        for (Song song : catalog) {
+            List<String> identity = getMediaIdentity(song);
+            List<Song> matchingSongs = songsByIdentity.computeIfAbsent(
+                    identity, key -> new ArrayList<>());
+
+            if (matchingSongs.stream().anyMatch(
+                    existing -> isDuplicate(song, existing))) {
+                duplicateCount++;
+                continue;
+            }
+
+            matchingSongs.add(song);
+            uniqueSongs.add(song);
+        }
+
+        if (duplicateCount > 0) {
+            System.err.println(
+                    "Skipped " + duplicateCount
+                            + " duplicate song entries while loading.");
+        }
+
+        return uniqueSongs;
     }
 
     // Loads previously saved media additions and modifications
