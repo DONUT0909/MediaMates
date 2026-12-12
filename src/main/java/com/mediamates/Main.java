@@ -2558,11 +2558,51 @@ public class Main extends Application {
                             : formatMediaListItem(media));
                 }
             });
+            collectionMediaList.setOnMouseClicked(mediaEvent -> {
+                if (mediaEvent.getClickCount() != 2) {
+                    return;
+                }
+
+                Media selectedMedia = collectionMediaList
+                        .getSelectionModel().getSelectedItem();
+                if (selectedMedia == null) {
+                    return;
+                }
+
+                try {
+                    boolean removed = UserManager.getInstance()
+                            .removeFromCollection(
+                                    username,
+                                    selectedCollection.getName(),
+                                    selectedMedia.getMediaId());
+                    if (removed) {
+                        collectionMediaList.getItems().remove(selectedMedia);
+                    } else {
+                        Alert warning = new Alert(AlertType.WARNING);
+                        warning.setTitle("Media not in collection");
+                        warning.setHeaderText(null);
+                        warning.setContentText(
+                                "That media item is no longer in this collection.");
+                        warning.showAndWait();
+                    }
+                } catch (IllegalStateException e) {
+                    Alert error = new Alert(AlertType.ERROR);
+                    error.setTitle("Unable to save collection");
+                    error.setHeaderText(
+                            "The media could not be removed from the collection.");
+                    error.setContentText(e.getMessage());
+                    error.showAndWait();
+                }
+            });
 
             Alert alert = new Alert(AlertType.INFORMATION);
             alert.setTitle("Collection contents");
             alert.setHeaderText(selectedCollection.getName());
-            alert.getDialogPane().setContent(collectionMediaList);
+            VBox dialogContent = new VBox(
+                    8,
+                    new Label("Double-click a media item to remove it."),
+                    collectionMediaList);
+            alert.getDialogPane().setContent(dialogContent);
             alert.showAndWait();
         });
         collectionList.setItems(FXCollections.observableArrayList(
