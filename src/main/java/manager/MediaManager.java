@@ -1,8 +1,12 @@
 package manager;
-
 import model.Media;
 import model.MediaType;
+import model.Review;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 
 public class MediaManager {
 
@@ -45,5 +49,70 @@ public class MediaManager {
     public ArrayList<Media> getMediaByType(MediaType mediaType) {
         return MediaStorage.getMediaByType(mediaType);
     }
+
+
+    // Sorts media alphabetically by title.
+    public ArrayList<Media> sortByTitle() {
+        ArrayList<Media> mediaList = getMediaList();
+
+        Collections.sort(mediaList,
+                Comparator.comparing(
+                        Media::getTitle,
+                        String.CASE_INSENSITIVE_ORDER));
+
+        return mediaList;
+    }
+
+    // Sorts media by type, then alphabetically by title.
+    public ArrayList<Media> sortByType() {
+        ArrayList<Media> mediaList = getMediaList();
+
+        Collections.sort(mediaList,
+                Comparator.comparing(
+                        (Media media) -> media.getType().name())
+                        .thenComparing(
+                                Media::getTitle,
+                                String.CASE_INSENSITIVE_ORDER));
+
+        return mediaList;
+    }
+
+    // Sorts media from highest to lowest average review rating.
+    public ArrayList<Media> sortByRating(ReviewManager reviewManager) {
+        ArrayList<Media> mediaList = getMediaList();
+
+        HashMap<String, Integer> ratingTotals = new HashMap<>();
+        HashMap<String, Integer> ratingCounts = new HashMap<>();
+        HashMap<String, Double> averageRatings = new HashMap<>();
+
+        // Calculate rating totals and review counts.
+        for (Review review : reviewManager.getAllReviews()) {
+            String mediaId = review.getMediaId();
+
+            ratingTotals.merge(mediaId, review.getRating(), Integer::sum);
+            ratingCounts.merge(mediaId, 1, Integer::sum);
+        }
+
+        // Calculate average ratings.
+        for (String mediaId : ratingTotals.keySet()) {
+            double average = (double) ratingTotals.get(mediaId)
+                    / ratingCounts.get(mediaId);
+
+            averageRatings.put(mediaId, average);
+        }
+
+        // Sort by average rating, then alphabetically by title.
+        Collections.sort(mediaList,
+                Comparator.comparingDouble(
+                        (Media media) -> averageRatings.getOrDefault(
+                                media.getMediaId(), 0.0))
+                        .reversed()
+                        .thenComparing(
+                                Media::getTitle,
+                                String.CASE_INSENSITIVE_ORDER));
+
+        return mediaList;
+    }
+
 
 } // End of MediaManager class
