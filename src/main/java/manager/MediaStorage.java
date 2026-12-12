@@ -37,6 +37,7 @@ public class MediaStorage {
     private final File songsChangesFile;
     private final File moviesChangesFile;
     private final File booksChangesFile;
+    private final File mediaOrderFile;
 
     // Cached media catalogs
     private List<Song> songs;
@@ -55,6 +56,7 @@ public class MediaStorage {
     private final Map<String, Song> songChanges = new HashMap<>();
     private final Map<String, Book> bookChanges = new HashMap<>();
     private final Map<String, Movie> movieChanges = new HashMap<>();
+    private List<String> mediaOrder;
     // Indexes normalized media identities for duplicate detection
     private final Map<List<String>, Set<String>> mediaIdentityIndex = new HashMap<>();
 
@@ -76,6 +78,7 @@ public class MediaStorage {
         songsChangesFile = new File(changesDirectory, "songs_changes.json");
         moviesChangesFile = new File(changesDirectory, "movies_changes.json");
         booksChangesFile = new File(changesDirectory, "books_changes.json");
+        mediaOrderFile = new File(changesDirectory, "media_order.json");
     }
 
     public static MediaStorage getInstance() {
@@ -212,6 +215,63 @@ public class MediaStorage {
     public static Movie getMovieById(String mediaId) {
         loadMovies();
         return instance.movieIndex.get(mediaId);
+    }
+
+    // Applies the saved cross-category order, keeping new media at the end.
+    public static List<Media> applySavedMediaOrder(List<Media> mediaList) {
+        List<String> savedOrder = instance.loadMediaOrder();
+        Map<String, Media> mediaById = new HashMap<>();
+
+        for (Media media : mediaList) {
+            mediaById.put(media.getMediaId(), media);
+        }
+
+        List<Media> orderedMedia = new ArrayList<>(mediaList.size());
+        Set<String> orderedIds = new HashSet<>();
+
+        for (String mediaId : savedOrder) {
+            Media media = mediaById.get(mediaId);
+
+            if (media != null && orderedIds.add(mediaId)) {
+                orderedMedia.add(media);
+            }
+        }
+
+        for (Media media : mediaList) {
+            if (orderedIds.add(media.getMediaId())) {
+                orderedMedia.add(media);
+            }
+        }
+
+        return orderedMedia;
+    }
+
+    // Saves the order of media IDs independently from the category catalogs.
+    public static void saveMediaOrder(List<String> mediaIds) {
+        if (mediaIds == null) {
+            throw new IllegalArgumentException(
+                    "Media order cannot be null.");
+        }
+
+        List<String> pendingOrder = new ArrayList<>(mediaIds.size());
+        Set<String> uniqueIds = new HashSet<>();
+
+        for (String mediaId : mediaIds) {
+            if (mediaId == null || mediaId.isBlank()) {
+                throw new IllegalArgumentException(
+                        "Media ID cannot be empty.");
+            }
+
+            if (!uniqueIds.add(mediaId)) {
+                throw new IllegalArgumentException(
+                        "Duplicate media ID in order: " + mediaId);
+            }
+
+            pendingOrder.add(mediaId);
+        }
+
+        instance.writeJsonAtomically(instance.mediaOrderFile, pendingOrder);
+        instance.mediaOrder = pendingOrder;
     }
 
     // Normalizes text for case-insensitive identity comparisons
@@ -969,5 +1029,38 @@ public class MediaStorage {
             throw new RuntimeException(
                     "Failed to load " + file.getName(), e);
         }
+    }
+
+    private List<String> loadMediaOrder() {
+        if (mediaOrder == null) {
+            if (!mediaOrderFile.exists()) {
+                mediaOrder = new ArrayList<>();
+            } else {
+                List<String> savedOrder = loadCatalog(
+                        mediaOrderFile,
+                        new TypeReference<List<String>>() {
+                        });
+                Set<String> uniqueIds = new HashSet<>();
+
+                for (String mediaId : savedOrder) {
+                    if (mediaId == null || mediaId.isBlank()) {
+                        throw new IllegalStateException(
+                                "Invalid media ID in "
+                                        + mediaOrderFile.getName());
+                    }
+
+                    if (!uniqueIds.add(mediaId)) {
+                        throw new IllegalStateException(
+                                "Duplicate media ID in "
+                                        + mediaOrderFile.getName()
+                                        + ": " + mediaId);
+                    }
+                }
+
+                mediaOrder = savedOrder;
+            }
+        }
+
+        return mediaOrder;
     }
 }

@@ -16,12 +16,13 @@ Use the same manager instances throughout the application.
 
 | Method | Description |
 |---|---|
-| `mediaManager.getMediaList()` | Returns all media. |
+| `mediaManager.getMediaList()` | Returns all media in the saved display order. |
 | `mediaManager.getMediaByType(type)` | Returns media of the selected type. |
 | `mediaManager.findMediaById(mediaId)` | Returns matching media or null. |
 | `mediaManager.addMedia(media)` | Adds and saves media. |
 | `mediaManager.updateMedia(media)` | Updates and saves media. |
 | `mediaManager.removeMedia(mediaId)` | Removes media; returns boolean. |
+| `mediaManager.saveMediaOrder(mediaList)` | Persists a complete ordering of the current media list. |
 
 Media types: `MediaType.SONG`, `MediaType.BOOK`, `MediaType.MOVIE`.
 
@@ -50,6 +51,10 @@ Artists, authors, directors, and genres are `List<String>`.
 | `mediaManager.sortByRating(reviewManager)` | Highest average rating first, then title. |
 
 All three return `ArrayList<Media>` without modifying the original catalog.
+To persist a selected sort order, pass the sorted list to
+`mediaManager.saveMediaOrder(mediaList)`. The saved order is applied by
+`getMediaList()` after the application restarts; newly added items not yet in
+that order appear at the end.
 
 ## 4. Reviews
 
@@ -122,6 +127,8 @@ All collection modification methods return boolean.
 - Duplicate media and invalid inputs may throw `IllegalArgumentException`.
 - Storage failures may throw `IllegalStateException`.
 - Backend modifications are automatically saved to JSON.
+- The cross-category media display order is saved separately in
+  `data/changes/media_order.json`.
 - Deleted media references are excluded from resolved favorites and collection results.
 - When deleting media, also call `reviewController.deleteReviewsForMedia(mediaId)` after successful removal.
 - Do not directly modify JSON files or returned lists to save changes.

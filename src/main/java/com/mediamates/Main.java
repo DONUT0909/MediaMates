@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import javafx.application.Application;
 import javafx.collections.FXCollections;
@@ -2191,7 +2192,6 @@ public class Main extends Application {
 
     // Sort page - Contains sort features
     // Formatting complete
-    // FIXME - This doesn't do anything right now because there is no sort method
     private Scene sortPage() {
         Label titleLabel = new Label("Sort media by parameter");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 44));
@@ -2233,6 +2233,13 @@ public class Main extends Application {
         ratingBtn.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         ratingBtn.setStyle("-fx-base: #eeddaa;");
 
+        titleBtn.setOnAction(event ->
+                sortAndSave(mediaManager::sortByTitle));
+        typeBtn.setOnAction(event ->
+                sortAndSave(mediaManager::sortByType));
+        ratingBtn.setOnAction(event ->
+                sortAndSave(() -> mediaManager.sortByRating(reviewManager)));
+
         HBox topRow = new HBox(titleLabel, topSpacer);
         topRow.setStyle("-fx-background-color: #e6cc7f;");
         topRow.setPadding(new Insets(10));
@@ -2259,6 +2266,17 @@ public class Main extends Application {
         });
 
         return new Scene(root, 800, 600);
+    }
+
+    private void sortAndSave(Supplier<ArrayList<Media>> sorter) {
+        ArrayList<Media> mediaList = sorter.get();
+        mediaManager.saveMediaOrder(mediaList);
+
+        Alert alert = new Alert(AlertType.INFORMATION);
+        alert.setTitle("Notice");
+        alert.setHeaderText(null);
+        alert.setContentText("Media sorted and saved successfully!");
+        alert.showAndWait();
     }
 
     // --------------------------------------------------------------------------

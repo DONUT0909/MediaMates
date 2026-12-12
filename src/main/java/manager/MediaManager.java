@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class MediaManager {
 
@@ -37,7 +40,39 @@ public class MediaManager {
         mediaList.addAll(MediaStorage.loadMovies());
         mediaList.addAll(MediaStorage.loadSongs());
 
-        return mediaList;
+        return new ArrayList<>(MediaStorage.applySavedMediaOrder(mediaList));
+    }
+
+    // Persists a complete permutation of the current media list.
+    public void saveMediaOrder(List<Media> mediaList) {
+        if (mediaList == null) {
+            throw new IllegalArgumentException(
+                    "Media order cannot be null.");
+        }
+
+        Set<String> remainingIds = new HashSet<>();
+
+        for (Media media : getMediaList()) {
+            remainingIds.add(media.getMediaId());
+        }
+
+        ArrayList<String> orderedIds = new ArrayList<>(mediaList.size());
+
+        for (Media media : mediaList) {
+            if (media == null || !remainingIds.remove(media.getMediaId())) {
+                throw new IllegalArgumentException(
+                        "Media order must contain each current item once.");
+            }
+
+            orderedIds.add(media.getMediaId());
+        }
+
+        if (!remainingIds.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Media order must contain each current item once.");
+        }
+
+        MediaStorage.saveMediaOrder(orderedIds);
     }
 
     // Finds the media associated with a media ID using the HashMap index.
